@@ -322,12 +322,36 @@ module.exports = (() => {
 			return cmdtyViewWorkspaceActivated;
 		}
 
+		static get CMDTYVIEW_WORKSPACE_SNAPSHOT() {
+			return cmdtyViewWorkspaceSnapshot;
+		}
+
 		static get CMDTYVIEW_PANEL_ADDED() {
 			return cmdtyViewPanelAdded;
 		}
 
 		static get CMDTYVIEW_PANEL_REMOVED() {
 			return cmdtyViewPanelRemoved;
+		}
+
+		static get CMDTYVIEW_ORDER_TICKET_OPENED() {
+			return cmdtyViewOrderTicketOpened;
+		}
+
+		static get CMDTYVIEW_ORDER_SUBMITTED() {
+			return cmdtyViewOrderSubmitted;
+		}
+
+		static get CMDTYVIEW_ORDER_CANCEL_CLICKED() {
+			return cmdtyViewOrderCancelClicked;
+		}
+
+		static get CMDTYVIEW_ORDER_MODIFY_CLICKED() {
+			return cmdtyViewOrderModifyClicked;
+		}
+
+		static get CMDTYVIEW_ORDER_PARK_STATE_CHANGED() {
+			return cmdtyViewOrderParkStateChanged;
 		}
 
 		static get CMDTYVIEW_SYMBOL_BROWSER_SHOWN() {
@@ -1020,6 +1044,7 @@ module.exports = (() => {
 	validators.uuid = x => is.string(x) && x.length > 0 && uuid.validate(x);
 
 	validators.stringOptional = x => is.string(x);
+
 	const transformers = { };
 
 	transformers.stringOptional = x => x || '';
@@ -1092,9 +1117,17 @@ module.exports = (() => {
 	const cmdtyViewLogout = new EventType('CMDTYVIEW-LOGOUT', 'User Logged Out', ProductType.CMDTYVIEW, ['userId', 'sessionId']);
 
 	const cmdtyViewWorkspaceCreated = new EventType('CMDTYVIEW-WORKSPACE-CREATED', 'Workspace Created', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title']);
-	const cmdtyViewWorkspaceActivated = new EventType('CMDTYVIEW-WORKSPACE-ACTIVATED', 'Workspace Activated', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'panels']);
+	const cmdtyViewWorkspaceActivated = new EventType('CMDTYVIEW-WORKSPACE-ACTIVATED', 'Workspace Activated', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'panels', 'symbolCount'], {[CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional]});
+	const cmdtyViewWorkspaceSnapshot = new EventType('CMDTYVIEW-WORKSPACE-SNAPSHOT', 'Workspace Snapshot at Login', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'createdAt', 'active', 'panels', 'symbolCount'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.string, validators.string, validators.string, validators.string, validators.string]});
+
 	const cmdtyViewPanelAdded = new EventType('CMDTYVIEW-PANEL-ADDED', 'Panel Added', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title', 'origin', 'workspaceId'], {[CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional]});
 	const cmdtyViewPanelRemoved = new EventType('CMDTYVIEW-PANEL-REMOVED', 'Panel Removed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title', 'workspaceId'], {[CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional]});
+
+	const cmdtyViewOrderTicketOpened = new EventType('CMDTYVIEW-ORDER-TICKET-OPENED', 'Order Ticket Opened', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'source', 'accountType'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional]});
+	const cmdtyViewOrderSubmitted = new EventType('CMDTYVIEW-ORDER-SUBMITTED', 'Order Submitted', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'accountType', 'side', 'orderType', 'timeInForce'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.string, validators.string, validators.string]});
+	const cmdtyViewOrderCancelClicked = new EventType('CMDTYVIEW-ORDER-CANCEL-CLICKED', 'Cancel Order Clicked', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'orderId', 'accountType'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.string]});
+	const cmdtyViewOrderModifyClicked = new EventType('CMDTYVIEW-ORDER-MODIFY-CLICKED', 'Modify Order Clicked', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'orderId', 'accountType'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.string]});
+	const cmdtyViewOrderParkStateChanged = new EventType('CMDTYVIEW-ORDER-PARK-STATE-CHANGED', 'Order Park State Changed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'orderId', 'accountType', 'action'], {[CustomerType.BARCHART.code]: [validators.string, validators.string, validators.string, validators.string, validators.string]});
 
 	const cmdtyViewSymbolBrowserShown = new EventType('CMDTYVIEW-SYMBOL-BROWSER-SHOWN', 'Symbol Browser Shown', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title']);
 	const cmdtyViewSymbolBrowserSearch = new EventType('CMDTYVIEW-SYMBOL-BROWSER-SEARCH', 'Symbol Browser Search Performed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title', 'searchString']);
