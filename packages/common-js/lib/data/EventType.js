@@ -318,6 +318,10 @@ module.exports = (() => {
 			return cmdtyViewWorkspaceCreated;
 		}
 
+		static get CMDTYVIEW_WORKSPACE_REMOVED() {
+			return cmdtyViewWorkspaceRemoved;
+		}
+
 		static get CMDTYVIEW_WORKSPACE_ACTIVATED() {
 			return cmdtyViewWorkspaceActivated;
 		}
@@ -1117,6 +1121,7 @@ module.exports = (() => {
 	const cmdtyViewLogout = new EventType('CMDTYVIEW-LOGOUT', 'User Logged Out', ProductType.CMDTYVIEW, ['userId', 'sessionId']);
 
 	const cmdtyViewWorkspaceCreated = new EventType('CMDTYVIEW-WORKSPACE-CREATED', 'Workspace Created', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title']);
+	const cmdtyViewWorkspaceRemoved = new EventType('CMDTYVIEW-WORKSPACE-REMOVED', 'Workspace Removed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title']);
 	const cmdtyViewWorkspaceActivated = new EventType('CMDTYVIEW-WORKSPACE-ACTIVATED', 'Workspace Activated', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'panels', 'symbolCount'], {[CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional]});
 	const cmdtyViewWorkspaceSnapshot = new EventType('CMDTYVIEW-WORKSPACE-SNAPSHOT', 'Workspace Snapshot at Login', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'active', 'panels', 'symbolCount']);
 
