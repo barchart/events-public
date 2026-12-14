@@ -13905,58 +13905,6 @@
     }
   });
 
-  // ../common-js/lib/data/AppType.js
-  var require_AppType = __commonJS({
-    "../common-js/lib/data/AppType.js"(exports, module) {
-      var Enum = require_Enum();
-      module.exports = (() => {
-        "use strict";
-        class AppType extends Enum {
-          constructor(code, description) {
-            super(code, description);
-          }
-          /**
-           * Returns the application type for a code, or null if none matches.
-           *
-           * @public
-           * @static
-           * @param {String} code
-           * @returns {AppType|null}
-           */
-          static parse(code) {
-            return Enum.fromCode(AppType, code);
-          }
-          /**
-           * The desktop application environment.
-           *
-           * @public
-           * @static
-           * @returns {AppType}
-           */
-          static get DESKTOP() {
-            return desktop;
-          }
-          /**
-           * The web application environment.
-           *
-           * @public
-           * @static
-           * @returns {AppType}
-           */
-          static get WEB() {
-            return web;
-          }
-          toString() {
-            return `[AppType (code=${this.code})]`;
-          }
-        }
-        const desktop = new AppType("desktop", "Desktop");
-        const web = new AppType("web", "Web");
-        return AppType;
-      })();
-    }
-  });
-
   // ../common-js/lib/data/CustomerType.js
   var require_CustomerType = __commonJS({
     "../common-js/lib/data/CustomerType.js"(exports, module) {
@@ -14146,7 +14094,6 @@
       var Enum = require_Enum();
       var is = require_is();
       var uuid = (init_dist(), __toCommonJS(dist_exports));
-      var AppType = require_AppType();
       var CustomerType = require_CustomerType();
       var ProductType = require_ProductType();
       module.exports = (() => {
@@ -14382,11 +14329,29 @@
           static get CMDTYVIEW_WORKSPACE_ACTIVATED() {
             return cmdtyViewWorkspaceActivated;
           }
+          static get CMDTYVIEW_WORKSPACE_SNAPSHOT() {
+            return cmdtyViewWorkspaceSnapshot;
+          }
           static get CMDTYVIEW_PANEL_ADDED() {
             return cmdtyViewPanelAdded;
           }
           static get CMDTYVIEW_PANEL_REMOVED() {
             return cmdtyViewPanelRemoved;
+          }
+          static get CMDTYVIEW_ORDER_TICKET_OPENED() {
+            return cmdtyViewOrderTicketOpened;
+          }
+          static get CMDTYVIEW_ORDER_SUBMITTED() {
+            return cmdtyViewOrderSubmitted;
+          }
+          static get CMDTYVIEW_ORDER_CANCEL_CLICKED() {
+            return cmdtyViewOrderCancelClicked;
+          }
+          static get CMDTYVIEW_ORDER_MODIFY_CLICKED() {
+            return cmdtyViewOrderModifyClicked;
+          }
+          static get CMDTYVIEW_ORDER_PARK_STATE_CHANGED() {
+            return cmdtyViewOrderParkStateChanged;
           }
           static get CMDTYVIEW_SYMBOL_BROWSER_SHOWN() {
             return cmdtyViewSymbolBrowserShown;
@@ -14904,10 +14869,9 @@
         validators.string = (x) => is.string(x) && x.length > 0;
         validators.uuid = (x) => is.string(x) && x.length > 0 && uuid.validate(x);
         validators.stringOptional = (x) => is.string(x);
-        validators.appTypeOptional = (x) => AppType.parse(x) !== null;
         const transformers = {};
         transformers.stringOptional = (x) => x || "";
-        transformers.appTypeOptional = (x) => x === null || x === void 0 ? AppType.DESKTOP.code : x;
+        transformers.appTypeOptional = (x) => x === null || x === void 0 ? "desktop" : x;
         const alertApplicationLoaded = new EventType("ALERT-APPLICATION-LOADED", "Application Loaded", ProductType.ALERT, ["userId"], { [CustomerType.TGAM.code]: [validators.string] });
         const alertCreated = new EventType("ALERT-CREATED", "Alert Created", ProductType.ALERT, ["userId", "alertId", "symbol"], { [CustomerType.TGAM.code]: [validators.string, validators.uuid, validators.string] });
         const alertStarted = new EventType("ALERT-STARTED", "Alert Started", ProductType.ALERT, ["userId", "alertId", "symbol"], { [CustomerType.TGAM.code]: [validators.string, validators.uuid, validators.string] });
@@ -14963,9 +14927,15 @@
         const cmdtyViewLogin = new EventType("CMDTYVIEW-LOGIN", "User Logged In", ProductType.CMDTYVIEW, ["userId", "sessionId", "browser", "hostname"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
         const cmdtyViewLogout = new EventType("CMDTYVIEW-LOGOUT", "User Logged Out", ProductType.CMDTYVIEW, ["userId", "sessionId"]);
         const cmdtyViewWorkspaceCreated = new EventType("CMDTYVIEW-WORKSPACE-CREATED", "Workspace Created", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title"]);
-        const cmdtyViewWorkspaceActivated = new EventType("CMDTYVIEW-WORKSPACE-ACTIVATED", "Workspace Activated", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "panels"]);
-        const cmdtyViewPanelAdded = new EventType("CMDTYVIEW-PANEL-ADDED", "Panel Added", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "origin"]);
-        const cmdtyViewPanelRemoved = new EventType("CMDTYVIEW-PANEL-REMOVED", "Panel Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title"]);
+        const cmdtyViewWorkspaceActivated = new EventType("CMDTYVIEW-WORKSPACE-ACTIVATED", "Workspace Activated", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "panels", "symbolCount"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
+        const cmdtyViewWorkspaceSnapshot = new EventType("CMDTYVIEW-WORKSPACE-SNAPSHOT", "Workspace Snapshot at Login", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "active", "panels", "symbolCount", "createdAt"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, null, transformers.stringOptional] });
+        const cmdtyViewPanelAdded = new EventType("CMDTYVIEW-PANEL-ADDED", "Panel Added", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "origin", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
+        const cmdtyViewPanelRemoved = new EventType("CMDTYVIEW-PANEL-REMOVED", "Panel Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional] });
+        const cmdtyViewOrderTicketOpened = new EventType("CMDTYVIEW-ORDER-TICKET-OPENED", "Order Ticket Opened", ProductType.CMDTYVIEW, ["userId", "sessionId", "source", "accountType"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
+        const cmdtyViewOrderSubmitted = new EventType("CMDTYVIEW-ORDER-SUBMITTED", "Order Submitted", ProductType.CMDTYVIEW, ["userId", "sessionId", "accountType", "side", "orderType", "timeInForce"]);
+        const cmdtyViewOrderCancelClicked = new EventType("CMDTYVIEW-ORDER-CANCEL-CLICKED", "Cancel Order Clicked", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType"]);
+        const cmdtyViewOrderModifyClicked = new EventType("CMDTYVIEW-ORDER-MODIFY-CLICKED", "Modify Order Clicked", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType"]);
+        const cmdtyViewOrderParkStateChanged = new EventType("CMDTYVIEW-ORDER-PARK-STATE-CHANGED", "Order Park State Changed", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType", "action"]);
         const cmdtyViewSymbolBrowserShown = new EventType("CMDTYVIEW-SYMBOL-BROWSER-SHOWN", "Symbol Browser Shown", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title"]);
         const cmdtyViewSymbolBrowserSearch = new EventType("CMDTYVIEW-SYMBOL-BROWSER-SEARCH", "Symbol Browser Search Performed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "searchString"]);
         const cmdtyViewSymbolBrowserSymbolConfirmed = new EventType("CMDTYVIEW-SYMBOL-BROWSER-SYMBOL-CONFIRMED", "Symbol Browser Symbol Confirmed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "symbol", "path"]);
@@ -15021,7 +14991,7 @@
         const marketplaceCustomerOfferAccessApproved = new EventType("CUSTOMER-OFFER-ACCESS-APPROVED", "Offer Access Approved", ProductType.MARKETPLACE, ["userId", "userType", "companyId", "companyName", "entityId"]);
         const marketplaceOfferCreated = new EventType("OFFER-CREATED", "Offer Created", ProductType.MARKETPLACE, ["userId", "userType", "companyId", "companyName", "entityId"]);
         const marketplaceContractSigned = new EventType("CONTRACT-SIGNED", "Contract Signed", ProductType.MARKETPLACE, ["userId", "userType", "companyId", "companyName", "entityId"]);
-        const cmdtyViewWebExcelLogin = new EventType("CMDTYVIEW-WEB-EXCEL-LOGIN", "User Logged In", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId", "browser", "appType"], { [CustomerType.BARCHART.code]: [null, null, validators.appTypeOptional] }, { [CustomerType.BARCHART.code]: [null, null, transformers.appTypeOptional] });
+        const cmdtyViewWebExcelLogin = new EventType("CMDTYVIEW-WEB-EXCEL-LOGIN", "User Logged In", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId", "browser", "appType"], { [CustomerType.BARCHART.code]: [null, null, validators.string] }, { [CustomerType.BARCHART.code]: [null, null, transformers.appTypeOptional] });
         const cmdtyViewWebExcelLogout = new EventType("CMDTYVIEW-WEB-EXCEL-LOGOUT", "User Logged Out", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId"]);
         const cmdtyViewWebExcelQuotesOpened = new EventType("CMDTYVIEW-WEB-EXCEL-QUOTES-OPENED", "Quotes Opened", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId"]);
         const cmdtyViewWebExcelQuotesInserted = new EventType("CMDTYVIEW-WEB-EXCEL-QUOTES-INSERTED", "Quotes Inserted", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId", "symbolsCount", "fieldsCount", "symbolsConversionCount"]);
@@ -15044,7 +15014,7 @@
         const cmdtyViewWebExcelHelpOpened = new EventType("CMDTYVIEW-WEB-EXCEL-HELP-OPENED", "Help Opened", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId"]);
         const cmdtyViewWebExcelUserGuideClicked = new EventType("CMDTYVIEW-WEB-EXCEL-USER-GUIDE-CLICKED", "User Guide Clicked", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId"]);
         const cmdtyViewWebExcelUpgradeClicked = new EventType("CMDTYVIEW-WEB-EXCEL-UPGRADE-CLICKED", "Upgrade Clicked", ProductType.CMDTYVIEW_WEB_EXCEL, ["userId"]);
-        const barchartWebExcelLogin = new EventType("BARCHART-WEB-EXCEL-LOGIN", "User Logged In", ProductType.BARCHART_WEB_EXCEL, ["userId", "browser", "appType"], { [CustomerType.BARCHART.code]: [null, null, validators.appTypeOptional] }, { [CustomerType.BARCHART.code]: [null, null, transformers.appTypeOptional] });
+        const barchartWebExcelLogin = new EventType("BARCHART-WEB-EXCEL-LOGIN", "User Logged In", ProductType.BARCHART_WEB_EXCEL, ["userId", "browser", "appType"], { [CustomerType.BARCHART.code]: [null, null, validators.string] }, { [CustomerType.BARCHART.code]: [null, null, transformers.appTypeOptional] });
         const barchartWebExcelLogout = new EventType("BARCHART-WEB-EXCEL-LOGOUT", "User Logged Out", ProductType.BARCHART_WEB_EXCEL, ["userId"]);
         const barchartWebExcelQuotesOpened = new EventType("BARCHART-WEB-EXCEL-QUOTES-OPENED", "Quotes Opened", ProductType.BARCHART_WEB_EXCEL, ["userId"]);
         const barchartWebExcelQuotesInserted = new EventType("BARCHART-WEB-EXCEL-QUOTES-INSERTED", "Quotes Inserted", ProductType.BARCHART_WEB_EXCEL, ["userId", "symbolsCount", "fieldsCount", "symbolsConversionCount"]);
@@ -15579,7 +15549,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.1.0"
+          version: "6.2.0"
         };
       })();
     }
