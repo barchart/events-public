@@ -147,7 +147,13 @@ module.exports = (() => {
 			if (contextCache.has(key)) {
 				value = contextCache.get(key);
 			} else {
-				value = context[key] || null;
+				const provided = context[key];
+
+				value = provided || null;
+
+				if (provided === false || provided === 0) {
+					value = provided;
+				}
 			}
 
 			return value;
