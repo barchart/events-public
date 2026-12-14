@@ -14326,6 +14326,9 @@
           static get CMDTYVIEW_WORKSPACE_CREATED() {
             return cmdtyViewWorkspaceCreated;
           }
+          static get CMDTYVIEW_WORKSPACE_REMOVED() {
+            return cmdtyViewWorkspaceRemoved;
+          }
           static get CMDTYVIEW_WORKSPACE_ACTIVATED() {
             return cmdtyViewWorkspaceActivated;
           }
@@ -14927,8 +14930,9 @@
         const cmdtyViewLogin = new EventType("CMDTYVIEW-LOGIN", "User Logged In", ProductType.CMDTYVIEW, ["userId", "sessionId", "browser", "hostname"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
         const cmdtyViewLogout = new EventType("CMDTYVIEW-LOGOUT", "User Logged Out", ProductType.CMDTYVIEW, ["userId", "sessionId"]);
         const cmdtyViewWorkspaceCreated = new EventType("CMDTYVIEW-WORKSPACE-CREATED", "Workspace Created", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title"]);
+        const cmdtyViewWorkspaceRemoved = new EventType("CMDTYVIEW-WORKSPACE-REMOVED", "Workspace Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title"]);
         const cmdtyViewWorkspaceActivated = new EventType("CMDTYVIEW-WORKSPACE-ACTIVATED", "Workspace Activated", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "panels", "symbolCount"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
-        const cmdtyViewWorkspaceSnapshot = new EventType("CMDTYVIEW-WORKSPACE-SNAPSHOT", "Workspace Snapshot at Login", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "active", "panels", "symbolCount", "createdAt"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, null, transformers.stringOptional] });
+        const cmdtyViewWorkspaceSnapshot = new EventType("CMDTYVIEW-WORKSPACE-SNAPSHOT", "Workspace Snapshot at Login", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "active", "panels", "symbolCount"]);
         const cmdtyViewPanelAdded = new EventType("CMDTYVIEW-PANEL-ADDED", "Panel Added", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "origin", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
         const cmdtyViewPanelRemoved = new EventType("CMDTYVIEW-PANEL-REMOVED", "Panel Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional] });
         const cmdtyViewOrderTicketOpened = new EventType("CMDTYVIEW-ORDER-TICKET-OPENED", "Order Ticket Opened", ProductType.CMDTYVIEW, ["userId", "sessionId", "source", "accountType"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
@@ -15549,7 +15553,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.2.0"
+          version: "6.3.0"
         };
       })();
     }
