@@ -2,6 +2,21 @@
   "name": "@barchart/events-client-js",
   "version": "6.3.0",
   "description": "JavaScript SDK for Barchart's Event Tracking Service",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./*": {
+      "default": "./lib/*.js"
+    },
+    "./*.js": {
+      "default": "./lib/*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "author": {
     "name": "Bryan Ingle",
     "email": "bryan.ingle@barchart.com",
@@ -22,7 +37,7 @@
     "deploy:examples": "node tools/deploy.js examples",
     "deploy:documentation": "node tools/deploy.js documentation",
     "embed-version": "node tools/embed-version.js",
-    "lint": "jshint ./ --exclude 'node_modules,example/browser/example*.js,docs'",
+    "lint": "eslint .",
     "test": "jasmine --config=test/jasmine.json",
     "postversion": "yarn deploy:examples && yarn deploy:documentation",
     "version": "yarn embed-version && yarn build",

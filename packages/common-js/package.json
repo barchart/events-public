@@ -2,6 +2,18 @@
   "name": "@barchart/events-api-common",
   "version": "6.3.0",
   "description": "Common classes used by the Barchart Event Tracking System",
+  "type": "module",
+  "exports": {
+    "./*": {
+      "default": "./lib/*.js"
+    },
+    "./*.js": {
+      "default": "./lib/*.js"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "author": {
     "name": "Bryan Ingle",
     "email": "bryan.ingle@barchart.com",
@@ -18,11 +30,11 @@
     }
   ],
   "scripts": {
-    "lint": "jshint ./ --exclude './node_modules'"
+    "lint": "eslint ."
   },
   "dependencies": {
-    "@barchart/common-js": "^5.6.0",
-    "uuid": "^14.0.1"
+    "@barchart/common-js": "^6.0.0",
+    "uuid": "^14.0.3"
   },
   "license": "MIT"
 }
