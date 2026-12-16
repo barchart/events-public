@@ -1,11 +1,10 @@
-const CustomerType = require('@barchart/events-api-common/lib/data/CustomerType'),
-	EventType = require('@barchart/events-api-common/lib/data/EventType'),
-	ProductType = require('@barchart/events-api-common/lib/data/ProductType');
+import CustomerType from '@barchart/events-api-common/data/CustomerType.js';
+import EventType from '@barchart/events-api-common/data/EventType.js';
+import ProductType from '@barchart/events-api-common/data/ProductType.js';
 
-const EventFactory = require('./../../../lib/engine/EventFactory');
+import EventFactory from './../../../lib/engine/EventFactory.js';
 
 describe('When an event factory is created', () => {
-	'use strict';
 
 	const TEST_CUSTOMER_TYPE = new CustomerType('TEST-CUSTOMER', 'test customer');
 	const TEST_PRODUCT_TYPE = new ProductType('TEST-CUSTOMER', 'test product');
