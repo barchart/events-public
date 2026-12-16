@@ -58,7 +58,7 @@ new Vue({
 				product: ProductType.parse(this.selectedProduct),
 				type: EventType.parse(this.selectedType),
 				timestamp: Timestamp.now(),
-				context: this.inputContext.replace(' ', '').split(','),
+				context: this.inputContext.split(',').map((value) => value.trim()),
 			};
 
 			this.events.push(event);
