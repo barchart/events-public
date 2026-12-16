@@ -12199,8 +12199,8 @@
       this._checkAuthenticationEndpoint = EndpointBuilder.for("check-authentication", "get user authentication").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("service", "service").withLiteralParameter("authenticate", "authenticate");
       }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForCheckAuthentication).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
-      this._getVersion = EndpointBuilder.for("get-service-version", "get service version").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
-        pb.withLiteralParameter("system", "system").withLiteralParameter("version", "version");
+      this._getVersionEndpoint = EndpointBuilder.for("get-service-version", "get service version").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+        pb.withLiteralParameter("service", "service").withLiteralParameter("version", "version");
       }).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForGetVersion).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
     }
     /**
@@ -12423,6 +12423,11 @@
     SchemaBuilder.withName("client").withField("customer", DataType.forEnum(CustomerType, "CustomerType")).withField("product", DataType.forEnum(ProductType, "ProductType")).withField("type", DataType.forEnum(EventType, "EventType")).withField("version", DataType.STRING, true).withField("timestamp", DataType.TIMESTAMP).withField("context", DataType.ARRAY).schema
   );
 
+  // lib/gateway/EventGateway.js
+  var responseInterceptorForEventDeserialization = ResponseInterceptor.fromDelegate((response) => {
+    return JSON.parse(response.data);
+  });
+
   // lib/index.js
   var version = "6.3.0";
 
@@ -12443,7 +12448,10 @@
       ProductType.ENTITLEMENTS,
       ProductType.ALERT,
       ProductType.MARKETPLACE,
-      ProductType.CMDTYVIEW
+      ProductType.CMDTYVIEW,
+      ProductType.BARCHART_EXCEL,
+      ProductType.BARCHART_WEB_EXCEL,
+      ProductType.CMDTYVIEW_WEB_EXCEL
     ],
     types: {
       [ProductType.PORTFOLIO.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.PORTFOLIO),
@@ -12451,7 +12459,10 @@
       [ProductType.ENTITLEMENTS.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.ENTITLEMENTS),
       [ProductType.ALERT.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.ALERT),
       [ProductType.MARKETPLACE.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.MARKETPLACE),
-      [ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW)
+      [ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW),
+      [ProductType.BARCHART_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.BARCHART_EXCEL),
+      [ProductType.BARCHART_WEB_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.BARCHART_WEB_EXCEL),
+      [ProductType.CMDTYVIEW_WEB_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW_WEB_EXCEL)
     }
   };
 

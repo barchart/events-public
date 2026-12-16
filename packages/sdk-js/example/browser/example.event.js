@@ -12398,7 +12398,7 @@
       const protocolType = Enum.fromCode(ProtocolType, protocol.toUpperCase());
       this._createEventEndpoint = EndpointBuilder.for("create-events", "create events").withVerb(VerbType.POST).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("events", "events");
-      }).withBody("events").withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withRequestInterceptor(RequestInterceptor.fromDelegate(createEventRequestInterceptor)).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
+      }).withBody("events").withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withRequestInterceptor(RequestInterceptor.fromDelegate(createEventRequestInterceptor)).withResponseInterceptor(responseInterceptorForEventDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
     }
     /**
      * Initializes the connection to the remote server and returns a promise
@@ -12423,8 +12423,7 @@
     async createEvents(events) {
       checkStart.call(this);
       argumentIsArray(events, "events");
-      const response = await Gateway.invoke(this._createEventEndpoint, { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
-      return JSON.parse(response.data);
+      return await Gateway.invoke(this._createEventEndpoint, { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
     }
     /**
      * Creates and starts a new {@link EventGateway} for an environment.
@@ -12494,6 +12493,9 @@
       throw e;
     }
   };
+  var responseInterceptorForEventDeserialization = ResponseInterceptor.fromDelegate((response) => {
+    return JSON.parse(response.data);
+  });
   function checkStart() {
     if (this.getIsDisposed()) {
       throw new Error("Unable to use gateway, the gateway has been disposed.");
@@ -12820,7 +12822,10 @@
       ProductType.ENTITLEMENTS,
       ProductType.ALERT,
       ProductType.MARKETPLACE,
-      ProductType.CMDTYVIEW
+      ProductType.CMDTYVIEW,
+      ProductType.BARCHART_EXCEL,
+      ProductType.BARCHART_WEB_EXCEL,
+      ProductType.CMDTYVIEW_WEB_EXCEL
     ],
     types: {
       [ProductType.PORTFOLIO.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.PORTFOLIO),
@@ -12828,7 +12833,10 @@
       [ProductType.ENTITLEMENTS.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.ENTITLEMENTS),
       [ProductType.ALERT.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.ALERT),
       [ProductType.MARKETPLACE.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.MARKETPLACE),
-      [ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW)
+      [ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW),
+      [ProductType.BARCHART_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.BARCHART_EXCEL),
+      [ProductType.BARCHART_WEB_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.BARCHART_WEB_EXCEL),
+      [ProductType.CMDTYVIEW_WEB_EXCEL.code]: Enum.getItems(EventType).filter((eventType) => eventType.product === ProductType.CMDTYVIEW_WEB_EXCEL)
     }
   };
 

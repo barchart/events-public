@@ -22,7 +22,10 @@ export default {
 		ProductType.ENTITLEMENTS,
 		ProductType.ALERT,
 		ProductType.MARKETPLACE,
-		ProductType.CMDTYVIEW
+		ProductType.CMDTYVIEW,
+		ProductType.BARCHART_EXCEL,
+		ProductType.BARCHART_WEB_EXCEL,
+		ProductType.CMDTYVIEW_WEB_EXCEL
 	],
 	types: {
 		[ProductType.PORTFOLIO.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.PORTFOLIO),
@@ -30,6 +33,10 @@ export default {
 		[ProductType.ENTITLEMENTS.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.ENTITLEMENTS),
 		[ProductType.ALERT.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.ALERT),
 		[ProductType.MARKETPLACE.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.MARKETPLACE),
-		[ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.CMDTYVIEW)
+		[ProductType.CMDTYVIEW.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.CMDTYVIEW),
+		[ProductType.BARCHART_EXCEL.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.BARCHART_EXCEL),
+		[ProductType.BARCHART_WEB_EXCEL.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.BARCHART_WEB_EXCEL),
+		[ProductType.CMDTYVIEW_WEB_EXCEL.code]: Enum.getItems(EventType).filter(eventType => eventType.product === ProductType.CMDTYVIEW_WEB_EXCEL),
+
 	}
 };
