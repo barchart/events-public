@@ -14,7 +14,7 @@
 **Kind**: global class  
 **Extends**: <code>Disposable</code>  
 **Access**: public  
-**Import**: @barchart/events-client-js/lib/gateway/EventGateway  
+**Import**: @barchart/events-client-js/gateway/EventGateway.js  
 **File**: /lib/gateway/EventGateway.js  
 
 * [EventGateway](#EventGateway) ⇐ <code>Disposable</code>
@@ -117,7 +117,7 @@
 **Kind**: global class  
 **Extends**: <code>Disposable</code>  
 **Access**: public  
-**Import**: @barchart/events-client-js/lib/gateway/ReportGateway  
+**Import**: @barchart/events-client-js/gateway/ReportGateway.js  
 **File**: /lib/gateway/ReportGateway.js  
 
 * [ReportGateway](#ReportGateway) ⇐ <code>Disposable</code>
@@ -265,4 +265,3 @@
 
 
 * * *
-

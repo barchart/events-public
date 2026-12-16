@@ -8,10 +8,12 @@ As a consumer of the Barchart Event Tracking Service, you have two options:
 **If you choose to use the SDK**, you can install it from NPM (Node Package Manager).
 
 ```shell
-npm install @barchart/events-client-js -S
+yarn add @barchart/events-client-js
 ```
 
 **If you choose not to use the SDK**, please finish reviewing this page, then refer to the [API Reference](/content/api_reference) section.
+
+The SDK requires Node.js 24 or later.
 
 ## Connecting
 
@@ -29,15 +31,10 @@ Use the appropriate static functions create an ```EventGateway``` instance:
 * ```EventGateway.forStaging```
 * ```EventGateway.forProduction```
 
-For example:
-
 ```js
-const EventGateway = require('@barchart/events-client-js/lib/gateway/EventGateway');
+import { EventGateway } from '@barchart/events-client-js';
 
-EventGateway.forStaging()
-	.then((eventGateway) => {
-		// ready ...
-	});
+const eventGateway = await EventGateway.forStaging();
 ```
 
 #### Using the API
@@ -57,11 +54,11 @@ A ```BARCHART``` user identified as ```user-123``` added ```AAPL``` to his/her w
 Here is the JavaScript object representing that event:
 
 ```js
-const CustomerType = require('@barchart/events-api-common/lib/data/CustomerType'),
-	ProductType = require('@barchart/events-api-common/lib/data/ProductType'),
-	EventType = require('@barchart/events-api-common/lib/data/EventType');
+import CustomerType from '@barchart/events-api-common/data/CustomerType.js';
+import ProductType from '@barchart/events-api-common/data/ProductType.js';
+import EventType from '@barchart/events-api-common/data/EventType.js';
 
-const Timestamp = require('@barchart/common-js/lang/Timestamp');
+import Timestamp from '@barchart/common-js/lang/Timestamp.js';
 
 const event = { 
 	customer: CustomerType.BARCHART,
@@ -94,11 +91,9 @@ Events can be sent immediately after they occur, as follows:
 
 ```js
 const events = [ event ];
+const created = await eventGateway.createEvents(events);
 
-eventGateway.createEvents(events)
-	.then((created) => {
-		console.log(`Sent [ ${created.length} ] event(s) to the Barchart Event Tracking Service.`);
-	});
+console.log(`Sent [ ${created.length} ] event(s) to the Barchart Event Tracking Service.`);
 ```
 
 Alternately, event transmission can be buffered. See [Key Concepts: Event Capture](content/concepts/event_capture?id=buffered-capture) for more information.

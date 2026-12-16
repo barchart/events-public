@@ -13,7 +13,7 @@
 
 **Kind**: global class  
 **Access**: public  
-**Import**: @barchart/events-client-js/lib/engine/EventBatcher  
+**Import**: @barchart/events-client-js/engine/EventBatcher.js  
 **File**: /lib/engine/EventBatcher.js  
 
 * [EventBatcher](#EventBatcher)
@@ -83,7 +83,7 @@
 
 **Kind**: global class  
 **Access**: public  
-**Import**: @barchart/events-client-js/lib/engine/EventFactory  
+**Import**: @barchart/events-client-js/engine/EventFactory.js  
 **File**: /lib/engine/EventFactory.js  
 
 * [EventFactory](#EventFactory)
@@ -139,4 +139,3 @@
 
 
 * * *
-

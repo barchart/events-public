@@ -57,26 +57,20 @@ Two environments exist. Here are the hostnames:
 
 ## Report Gateway
 
-If you are using the SDK, the ```ReportGateway``` class handles communication with the remote service on your behalf, obtain an instance as follows:
+If you are using the SDK, the ```ReportGateway``` class handles communication with the remote service on your behalf.
 
 ```js
-const ReportGateway = require('@barchart/events-client-js/lib/gateway/ReportGateway');
+import { ReportGateway } from '@barchart/events-client-js';
 
-ReportGateway.forStaging({ username: 'my-username', password: 'my-password' })
-	.then((reportGateway) => {
-		// ready ...
-	});
+const reportGateway = await ReportGateway.forStaging(credentials);
 ```
 
 or
 
 ```js
-const ReportGateway = require('@barchart/events-client-js/lib/gateway/ReportGateway');
+import { ReportGateway } from '@barchart/events-client-js';
 
-ReportGateway.forProduction({ username: 'my-username', password: 'my-password' })
-	.then((reportGateway) => {
-		// ready ...
-	});
+const reportGateway = await ReportGateway.forProduction(credentials);
 ```
 
 ## Report Start
@@ -96,9 +90,9 @@ To begin a new export, provide the following filter criteria:
 #### Using the SDK
 
 ```js
-const CustomerType = require('@barchart/events-api-common/lib/data/CustomerType'),
-	ProductType = require('@barchart/events-api-common/lib/data/ProductType'),
-	Timestamp = require('@barchart/common-js/lang/Timestamp');
+import CustomerType from '@barchart/events-api-common/data/CustomerType.js';
+import ProductType from '@barchart/events-api-common/data/ProductType.js';
+import Timestamp from '@barchart/common-js/lang/Timestamp.js';
 
 const criteria = { };
 
@@ -107,10 +101,9 @@ criteria.product = ProductType.WATCHLIST;
 criteria.end = Timestamp.now();
 criteria.start = criteria.end.add(-1 * 60 * 60 * 1000); // an hour ago
 
-reportGateway.startReport(criteria)
-	.then((result) => {
-		console.log(`Job ID [ ${result.source} ] is [ ${result.status.code} ]`);
-	});
+const result = await reportGateway.startReport(criteria);
+
+console.log(`Job ID [ ${result.source} ] is [ ${result.status.code} ]`);
 ```
 
 #### Using the API
@@ -135,20 +128,19 @@ Once a report has been started, we can check its progress, as follows:
 #### Using the SDK
 
 ```js
-const EventJobStatus = require('@barchart/events-api-common/lib/data/EventJobStatus');
+import EventJobStatus from '@barchart/events-api-common/data/EventJobStatus.js';
 
-reportGateway.getReportAvailability(source)
-	.then((result) => {
-		if (result.status === EventJobStatus.RUNNING) {
-			// Still running, check back again.
-		} else if (result.status === EventJobStatus.COMPLETE) {
-			// Ready for download.
-		} else if (result.status === EventJobStatus.TIMEOUT) {
-			// Too many records. Try narrowing the date range.
-		} else if (result.status === EventJobStatus.FAILED) {
-			// Check your input and try again. If all else fails, contact support.
-		}
-	});
+const result = await reportGateway.getReportAvailability(source);
+
+if (result.status === EventJobStatus.RUNNING) {
+	// Still running, check back again.
+} else if (result.status === EventJobStatus.COMPLETE) {
+	// Ready for download.
+} else if (result.status === EventJobStatus.TIMEOUT) {
+	// Too many records. Try narrowing the date range.
+} else if (result.status === EventJobStatus.FAILED) {
+	// Check your input and try again. If all else fails, contact support.
+}
 ```
 
 #### Using the API
@@ -173,10 +165,8 @@ Once the report is complete, you can access a secure download link. This link wi
 #### Using the SDK
 
 ```js
-reportGateway.getReport(source)
-	.then((result) => {
-		const url = result.link; // Use to download...
-	});
+const result = await reportGateway.getReport(source);
+const url = result.link;
 ```
 
 #### Using the API

@@ -9,26 +9,20 @@ Two environments exist. Here are the hostnames:
 
 ## Event Gateway
 
-If you are using the SDK, the ```EventGateway``` class handles communication with the remote service on your behalf. Connect to the appropriate environment, as follows:
+If you are using the SDK, the ```EventGateway``` class handles communication with the remote service on your behalf.
 
 ```js
-const EventGateway = require('@barchart/events-client-js/lib/gateway/EventGateway');
+import { EventGateway } from '@barchart/events-client-js';
 
-EventGateway.forStaging()
-	.then((eventGateway) => {
-		// ready ...
-	});
+const eventGateway = await EventGateway.forStaging();
 ```
 
 or
 
 ```js
-const EventGateway = require('@barchart/events-client-js/lib/gateway/EventGateway');
+import { EventGateway } from '@barchart/events-client-js';
 
-EventGateway.forProduction()
-	.then((eventGateway) => {
-		// ready ...
-	});
+const eventGateway = await EventGateway.forProduction();
 ```
 
 ## Immediate Capture
@@ -39,11 +33,9 @@ Assuming you have defined an event as described in the [Key Concepts: Event Stru
 
 ```js
 const events = [ eventA, eventB, eventC ];
+const created = await eventGateway.createEvents(events);
 
-eventGateway.createEvents(events)
-	.then((created) => {
-		console.log(`Sent [ ${created.length} ] event(s) to the Barchart Event Tracking Service.`);
-	});
+console.log(`Sent [ ${created.length} ] event(s) to the Barchart Event Tracking Service.`);
 ```
 
 #### Using the API
@@ -69,7 +61,7 @@ The ```EventBarcher``` utility accepts events and periodically sends them to the
 Here is an example:
 
 ```js
-const EventBatcher = require('@barchart/events-client-js/lib/engine/EventBatcher');
+import { EventBatcher } from '@barchart/events-client-js';
 
 const batcher = new EventBatcher(eventGateway);
 
@@ -81,4 +73,3 @@ batcher.push(eventC);
 #### Using the API
 
 Since you are handling communication with the service, you will need to devise a mechanism to buffer requests.
-

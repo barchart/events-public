@@ -13,7 +13,7 @@ Each event must be associated with a known customer. Known customers are enumera
 When constructing a JavaScript object use an enumeration item for the ```customer``` property, as follows:
 
 ```js
-const CustomerType = require('@barchart/events-api-common/lib/data/CustomerType');
+import CustomerType from '@barchart/events-api-common/data/CustomerType.js';
 
 const event = { };
 event.customer = CustomerType.BARCHART;
@@ -32,7 +32,7 @@ Each event must be associated with a known product. Known products are enumerate
 When constructing a JavaScript object use an enumeration item for the ```product``` property, as follows:
 
 ```js
-const ProductType = require('@barchart/events-api-common/lib/data/ProductType');
+import ProductType from '@barchart/events-api-common/data/ProductType.js';
 
 const event = { };
 event.product = ProductType.WATCHLIST;
@@ -59,7 +59,7 @@ Ad hoc categories are not permitted. Refer to the the [EventType](https://github
 When constructing a JavaScript object use an enumeration item for the ```type``` property, as follows:
 
 ```js
-const EventType = require('@barchart/events-api-common/lib/data/EventType');
+import EventType from '@barchart/events-api-common/data/EventType.js';
 
 const event = { };
 event.type = EventType.WATCHLIST_SYMBOL_ADDED;
@@ -117,7 +117,7 @@ The ```timestamp``` property indicates the moment the event occurred.
 In JavaScript, use the [Timestamp](https://github.com/barchart/common-js/blob/master/lang/Timestamp.js) object, as follows:
 
 ```js
-const Timestamp = require('@barchart/common-js/lang/Timestamp');
+import Timestamp from '@barchart/common-js/lang/Timestamp.js';
 
 const event = { };
 event.timestamp = Timestamp.now();
