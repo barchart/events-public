@@ -12535,20 +12535,16 @@
     }
   });
   async function connectReportGateway(request) {
-    const gateway = await request;
-    const authentication = gateway.checkAuthentication();
-    let valid;
+    this.message = "";
     try {
-      valid = await authentication;
-    } catch (errors) {
-      valid = !errors.some((error) => FailureType.fromCode(FailureType, error.value.code) === FailureType.REQUEST_AUTHORIZATION_FAILURE);
-    }
-    this.connecting = false;
-    if (valid) {
+      const gateway = await request;
+      await gateway.checkAuthentication();
       this.reportGateway = gateway;
       this.showAuth = false;
-    } else {
-      alert("Invalid credentials");
+    } catch (e) {
+      this.message = "Could not verify credentials. Check the server connection or your username and password, then try again.";
+    } finally {
+      this.connecting = false;
     }
   }
   async function startReport(request) {

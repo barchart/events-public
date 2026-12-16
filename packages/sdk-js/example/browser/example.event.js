@@ -12888,6 +12888,9 @@
         }
       },
       send() {
+        if (this.auto) {
+          return;
+        }
         if (!validateFields.call(this)) {
           this.message = "Fill all fields";
           return;

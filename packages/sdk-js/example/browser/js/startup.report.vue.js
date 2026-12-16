@@ -5,8 +5,6 @@ import ProductType from '@barchart/events-api-common/data/ProductType.js';
 
 import EventJobStatus from '@barchart/events-api-common/data/EventJobStatus.js';
 
-import FailureType from '@barchart/common-js/api/failures/FailureType.js';
-
 import Config from './example.config.js';
 
 new Vue({
@@ -98,23 +96,19 @@ new Vue({
 });
 
 async function connectReportGateway(request) {
-	const gateway = await request;
-	const authentication = gateway.checkAuthentication();
-	let valid;
+	this.message = '';
 
 	try {
-		valid = await authentication;
-	} catch (errors) {
-		valid = !errors.some(error => FailureType.fromCode(FailureType, error.value.code) === FailureType.REQUEST_AUTHORIZATION_FAILURE);
-	}
+		const gateway = await request;
 
-	this.connecting = false;
+		await gateway.checkAuthentication();
 
-	if (valid) {
 		this.reportGateway = gateway;
 		this.showAuth = false;
-	} else {
-		alert('Invalid credentials');
+	} catch {
+		this.message = 'Could not verify credentials. Check the server connection or your username and password, then try again.';
+	} finally {
+		this.connecting = false;
 	}
 }
 
