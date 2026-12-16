@@ -7,7 +7,7 @@ phases:
 
   pre_build:
     commands:
-      - yarn install
+      - yarn install --frozen-lockfile
 
   build:
     commands:
