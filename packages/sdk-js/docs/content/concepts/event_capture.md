@@ -68,6 +68,8 @@ const batcher = new EventBatcher(eventGateway);
 batcher.push(eventA);
 batcher.push(eventB);
 batcher.push(eventC);
+
+await batcher.start();
 ```
 
 #### Using the API
