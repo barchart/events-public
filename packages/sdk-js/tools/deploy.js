@@ -1,8 +1,8 @@
-const fs = require('fs'),
-	path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
 
-const { PutObjectCommand, S3Client } = require('@aws-sdk/client-s3'),
-	{ fromIni } = require('@aws-sdk/credential-providers');
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { fromIni } from '@aws-sdk/credential-provider-ini';
 
 const CACHE_CONTROL = 'no-cache';
 
@@ -49,6 +49,7 @@ async function uploadFiles(bucket, files) {
 
 	await Promise.all(files.map((file) => {
 		return s3.send(new PutObjectCommand({
+			ACL: 'public-read',
 			Body: fs.createReadStream(file.source),
 			Bucket: bucket,
 			CacheControl: CACHE_CONTROL,
@@ -59,7 +60,7 @@ async function uploadFiles(bucket, files) {
 }
 
 async function deployExamples() {
-	const root = path.resolve(__dirname, '..');
+	const root = path.resolve(import.meta.dirname, '..');
 
 	const files = [
 		'example/browser/example.event.html',
@@ -79,7 +80,7 @@ async function deployExamples() {
 }
 
 async function deployDocumentation() {
-	const root = path.resolve(__dirname, '..');
+	const root = path.resolve(import.meta.dirname, '..');
 	const docs = path.join(root, 'docs');
 
 	const files = listFiles(docs).map((file) => {
@@ -95,17 +96,19 @@ async function deployDocumentation() {
 async function main() {
 	const target = process.argv[2];
 
-	if (target === 'examples') {
-		await deployExamples();
-	} else if (target === 'documentation') {
-		await deployDocumentation();
-	} else {
-		throw new Error('Expected deployment target: examples or documentation.');
+	try {
+		if (target === 'examples') {
+			await deployExamples();
+		} else if (target === 'documentation') {
+			await deployDocumentation();
+		} else {
+			throw new Error('Expected deployment target: examples or documentation.');
+		}
+	} catch (error) {
+		console.error(error);
+
+		process.exit(1);
 	}
 }
 
-main().catch((error) => {
-	console.error(error);
-
-	process.exit(1);
-});
+main();

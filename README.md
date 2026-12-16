@@ -12,7 +12,8 @@ Public packages for the _Barchart Usage Tracking Service_ — a simple tool for 
 
 ### Tools
 
-* [Yarn](https://classic.yarnpkg.com/en/) and [Lerna](https://lerna.js.org/) are used for dependency management.
+* Use Node.js 24.15.0 or a later 24.x release and [Yarn Classic](https://classic.yarnpkg.com/en/). [Lerna](https://lerna.js.org/) manages workspace tasks and releases.
+* [ESLint](https://eslint.org/) checks both packages with `yarn lint`.
 * [Serverless](https://serverless.com/) is used for testing and deployment.
 
 ### Release Process
