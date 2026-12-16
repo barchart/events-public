@@ -12533,7 +12533,7 @@
       await scheduleBuffer.call(this);
     }
     /**
-     * Attempts to immediately flush the buffer.
+     * Removes the current batch from the buffer and attempts to send it immediately.
      *
      * @public
      * @async
@@ -12546,6 +12546,7 @@
         return;
       }
       const batch = this._buffer;
+      this._buffer = [];
       if (stop) {
         this.stop();
       }

@@ -47,7 +47,7 @@ export default class EventBatcher {
 	}
 
 	/**
-	 * Attempts to immediately flush the buffer.
+	 * Removes the current batch from the buffer and attempts to send it immediately.
 	 *
 	 * @public
 	 * @async
@@ -62,6 +62,7 @@ export default class EventBatcher {
 		}
 
 		const batch = this._buffer;
+		this._buffer = [ ];
 
 		if (stop) {
 			this.stop();
