@@ -1,166 +1,174 @@
-const ReportGateway = require('./../../../lib/gateway/ReportGateway');
+import ReportGateway from './../../../lib/gateway/ReportGateway.js';
 
-const CustomerType = require('@barchart/events-api-common/lib/data/CustomerType'),
-	ProductType = require('@barchart/events-api-common/lib/data/ProductType');
+import CustomerType from '@barchart/events-api-common/data/CustomerType.js';
+import ProductType from '@barchart/events-api-common/data/ProductType.js';
 
-const EventJobStatus = require('@barchart/events-api-common/lib/data/EventJobStatus');
+import EventJobStatus from '@barchart/events-api-common/data/EventJobStatus.js';
 
-const FailureType = require('@barchart/common-js/api/failures/FailureType');
+import FailureType from '@barchart/common-js/api/failures/FailureType.js';
 
-const Config = require('./example.config');
+import Config from './example.config.js';
 
-module.exports = (() => {
-	'use strict';
+new Vue({
+	el: '.wrapper',
+	data: {
+		selectedCustomer: '',
+		selectedProduct: '',
+		startTime: '',
+		endTime: '',
 
-	const app = new Vue({
-		el: '.wrapper',
-		data: {
-			selectedCustomer: '',
-			selectedProduct: '',
-			startTime: '',
-			endTime: '',
+		username: '',
+		password: '',
 
-			username: '',
-			password: '',
+		showAuth: true,
+		stage: 'production',
+		connecting: false,
 
-			showAuth: true,
-			stage: 'production',
-			connecting: false,
+		message: '',
 
-			message: '',
+		reports: [ ],
 
-			reports: [ ],
+		reportGateway: null,
 
-			reportGateway: null,
+		config: Config,
+	},
+	methods: {
+		connect() {
+			if (this.connecting) {
+				return;
+			}
 
-			config: Config,
+			if (!this.username || !this.password) {
+				alert('Fill all required fields');
+
+				return;
+			}
+
+			this.connecting = true;
+
+			return connectReportGateway.call(this, ReportGateway.for(this.stage, { username: this.username, password: this.password }));
 		},
-		methods: {
-			connect() {
-				if (this.connecting) {
-					return;
-				}
+		disconnect() {
+			this.clear();
 
-				if (!this.username || !this.password) {
-					alert('Fill all required fields');
+			this.username = '';
+			this.password = '';
 
-					return;
-				}
+			this.reportGateway = null;
 
-				this.connecting = true;
+			this.showAuth = true;
+		},
+		start() {
+			if (!validateFields.call(this)) {
+				this.message = 'Fill required fields';
 
-				return ReportGateway.for(this.stage, { username: this.username, password: this.password })
-					.then((gateway) => {
-						return gateway.checkAuthentication()
-							.catch((errors) => {
-								const valid = !errors.some(error => FailureType.fromCode(FailureType, error.value.code) === FailureType.REQUEST_AUTHORIZATION_FAILURE);
+				return;
+			}
 
-								return valid;
-							}).then((valid) => {
-								this.connecting = false;
+			this.message = 'Sending...';
 
-								if (valid) {
-									this.reportGateway = gateway;
-									this.showAuth = false;
-								} else {
-									alert('Invalid credentials');
-								}
-							});
-					});
-			},
-			disconnect() {
-				this.clear();
+			const filter = {
+				customer: CustomerType.parse(this.selectedCustomer),
+				product: ProductType.parse(this.selectedProduct)
+			};
 
-				this.username = '';
-				this.password = '';
+			if (this.startTime) {
+				filter.start = parseInt(this.startTime);
+			}
 
-				this.reportGateway = null;
+			if (this.endTime) {
+				filter.end = parseInt(this.endTime);
+			}
 
-				this.showAuth = true;
-			},
-			start() {
-				if (!validateFields.call(this)) {
-					this.message = 'Fill required fields';
-
-					return;
-				}
-
+			startReport.call(this, this.reportGateway.startReport(filter));
+		},
+		get(report) {
+			if (report.status === EventJobStatus.RUNNING) {
 				this.message = 'Sending...';
 
-				const filter = {
-					customer: CustomerType.parse(this.selectedCustomer),
-					product: ProductType.parse(this.selectedProduct)
-				};
+				return updateReportAvailability.call(this, report, this.reportGateway.getReportAvailability(report.source));
+			} else if (report.status === EventJobStatus.COMPLETE) {
+				return updateReportLink.call(this, report, this.reportGateway.getReport(report.source));
+			}
+		},
+		clear() {
+			clear.call(this);
+		},
+	}
+});
 
-				if (this.startTime) {
-					filter.start = parseInt(this.startTime);
-				}
+async function connectReportGateway(request) {
+	const gateway = await request;
+	const authentication = gateway.checkAuthentication();
+	let valid;
 
-				if (this.endTime) {
-					filter.end = parseInt(this.endTime);
-				}
+	try {
+		valid = await authentication;
+	} catch (errors) {
+		valid = !errors.some(error => FailureType.fromCode(FailureType, error.value.code) === FailureType.REQUEST_AUTHORIZATION_FAILURE);
+	}
 
-				this.reportGateway.startReport(filter)
-					.then((response) => {
-						this.reports.push(format(response));
+	this.connecting = false;
 
-						this.message = response;
-					}).catch((err) => {
-						this.message = err;
-					});
-			},
-			get(report) {
-				if (report.status === EventJobStatus.RUNNING) {
-					this.message = 'Sending...';
+	if (valid) {
+		this.reportGateway = gateway;
+		this.showAuth = false;
+	} else {
+		alert('Invalid credentials');
+	}
+}
 
-					return this.reportGateway.getReportAvailability(report.source)
-						.then((response) => {
-							const index = this.reports.findIndex(r => r.source === report.source);
+async function startReport(request) {
+	try {
+		const response = await request;
 
-							if (index >= 0) {
-								this.reports[index] = format(response);
-							}
+		this.reports.push(format(response));
+		this.message = response;
+	} catch (err) {
+		this.message = err;
+	}
+}
 
-							this.message = response;
+async function updateReportAvailability(report, request) {
+	try {
+		const response = await request;
+		const index = this.reports.findIndex(r => r.source === report.source);
 
-							if (response.status === EventJobStatus.COMPLETE) {
-								this.get(this.reports[index]);
-							}
-						})
-						.catch((err) => {
-							this.message = err;
-						});
-				} else if (report.status === EventJobStatus.COMPLETE) {
-					return this.reportGateway.getReport(report.source)
-						.then((response) => {
-							const index = this.reports.findIndex(r => r.source === report.source);
-
-							this.reports[index].link = response.link;
-
-							this.message = `Report [ ${index + 1} ] is ready for download, click link (on left side of screen)`;
-						});
-				}
-			},
-			clear() {
-				clear.call(this);
-			},
+		if (index >= 0) {
+			this.reports[index] = format(response);
 		}
-	});
 
-	function format(response) {
-		return {
-			filter: response.filter,
-			source: response.source,
-			status: response.status,
-		};
-	}
+		this.message = response;
 
-	function clear() {
-		this.reports = [ ];
-		this.message = '';
+		if (response.status === EventJobStatus.COMPLETE) {
+			this.get(this.reports[index]);
+		}
+	} catch (err) {
+		this.message = err;
 	}
+}
 
-	function validateFields() {
-		return !!this.selectedCustomer && !!this.selectedProduct;
-	}
-})();
+async function updateReportLink(report, request) {
+	const response = await request;
+	const index = this.reports.findIndex(r => r.source === report.source);
+
+	this.reports[index].link = response.link;
+	this.message = `Report [ ${index + 1} ] is ready for download, click link (on left side of screen)`;
+}
+
+function format(response) {
+	return {
+		filter: response.filter,
+		source: response.source,
+		status: response.status,
+	};
+}
+
+function clear() {
+	this.reports = [ ];
+	this.message = '';
+}
+
+function validateFields() {
+	return !!this.selectedCustomer && !!this.selectedProduct;
+}
