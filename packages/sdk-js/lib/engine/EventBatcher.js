@@ -145,11 +145,19 @@ async function scheduleNextBuffer() {
 }
 
 async function processBuffer(batch) {
-	if (batch.length === 0) {
-		return;
+	const events = [ ];
+
+	for (const item of batch) {
+		try {
+			events.push(is.fn(item) ? item() : item);
+		} catch (e) {
+			console.error('Failed to generate an event for Barchart Usage Tracking Service', e);
+		}
 	}
 
-	const events = batch.map((item) => is.fn(item) ? item() : item);
+	if (events.length === 0) {
+		return;
+	}
 
 	try {
 		const response = await this._eventGateway.createEvents(events);
