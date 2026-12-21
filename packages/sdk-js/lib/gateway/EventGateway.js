@@ -27,14 +27,18 @@ import Configuration from '../common/Configuration.js';
  * @param {Number} port - The TCP port number of the Events web service.
  */
 export default class EventGateway extends Disposable {
+	#started;
+
+	#createEventEndpoint;
+
 	constructor(protocol, host, port) {
 		super();
 
-		this._started = false;
+		this.#started = false;
 
 		const protocolType = Enum.fromCode(ProtocolType, protocol.toUpperCase());
 
-		this._createEventEndpoint = EndpointBuilder.for('create-events', 'create events')
+		this.#createEventEndpoint = EndpointBuilder.for('create-events', 'create events')
 			.withVerb(VerbType.POST)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -59,7 +63,7 @@ export default class EventGateway extends Disposable {
 	 * @returns {Promise<EventGateway>}
 	 */
 	async start() {
-		this._started = true;
+		this.#started = true;
 
 		return this;
 	}
@@ -73,11 +77,11 @@ export default class EventGateway extends Disposable {
 	 * @returns {Promise<Schema.Event[]>}
 	 */
 	async createEvents(events) {
-		checkStart.call(this);
+		this.#checkStart();
 
 		assert.argumentIsArray(events, 'events');
 
-		return await Gateway.invoke(this._createEventEndpoint, { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
+		return await Gateway.invoke(this.#createEventEndpoint, { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
 	}
 
 	/**
@@ -108,7 +112,7 @@ export default class EventGateway extends Disposable {
 	 * @returns {Promise<EventGateway>}
 	 */
 	static async forDevelopment() {
-		return await start(new EventGateway('https', Configuration.developmentHost, 443));
+		return await EventGateway.#start(new EventGateway('https', Configuration.developmentHost, 443));
 	}
 
 	/**
@@ -120,7 +124,7 @@ export default class EventGateway extends Disposable {
 	 * @returns {Promise<EventGateway>}
 	 */
 	static async forStaging() {
-		return await start(new EventGateway('https', Configuration.stagingHost, 443));
+		return await EventGateway.#start(new EventGateway('https', Configuration.stagingHost, 443));
 	}
 
 	/**
@@ -132,18 +136,28 @@ export default class EventGateway extends Disposable {
 	 * @returns {Promise<EventGateway>}
 	 */
 	static async forProduction() {
-		return await start(new EventGateway('https', Configuration.productionHost, 443));
+		return await EventGateway.#start(new EventGateway('https', Configuration.productionHost, 443));
 	}
 
 	toString() {
 		return '[EventGateway]';
 	}
-}
 
-async function start(gateway) {
-	await gateway.start();
+	#checkStart() {
+		if (this.disposed) {
+			throw new Error('Unable to use gateway, the gateway has been disposed.');
+		}
 
-	return gateway;
+		if (!this.#started) {
+			throw new Error('Unable to use gateway, the gateway has not started.');
+		}
+	}
+
+	static async #start(gateway) {
+		await gateway.start();
+
+		return gateway;
+	}
 }
 
 const createEventRequestInterceptor = async (request) => {
@@ -161,13 +175,3 @@ const createEventRequestInterceptor = async (request) => {
 const responseInterceptorForEventDeserialization = ResponseInterceptor.fromDelegate((response) => {
 	return JSON.parse(response.data);
 });
-
-function checkStart() {
-	if (this.getIsDisposed()) {
-		throw new Error('Unable to use gateway, the gateway has been disposed.');
-	}
-
-	if (!this._started) {
-		throw new Error('Unable to use gateway, the gateway has not started.');
-	}
-}

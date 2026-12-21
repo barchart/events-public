@@ -17,12 +17,14 @@ import ProductType from './../ProductType.js';
  * @param {Schema} schema
  */
 export default class EventJobSchema extends Enum {
+	#schema;
+
 	constructor(schema) {
 		assert.argumentIsRequired(schema, 'schema', Schema, 'Schema');
 
 		super(schema.name, schema.name);
 
-		this._schema = schema;
+		this.#schema = schema;
 	}
 
 	/**
@@ -32,7 +34,7 @@ export default class EventJobSchema extends Enum {
 	 * @returns {Schema}
 	 */
 	get schema() {
-		return this._schema;
+		return this.#schema;
 	}
 
 	/**

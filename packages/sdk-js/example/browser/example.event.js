@@ -4079,23 +4079,23 @@
 
   // ../../node_modules/axios/lib/helpers/sanitizeHeaderValue.js
   function trimSPorHTAB(str) {
-    let start3 = 0;
+    let start2 = 0;
     let end = str.length;
-    while (start3 < end) {
-      const code = str.charCodeAt(start3);
+    while (start2 < end) {
+      const code = str.charCodeAt(start2);
       if (code !== 9 && code !== 32) {
         break;
       }
-      start3 += 1;
+      start2 += 1;
     }
-    while (end > start3) {
+    while (end > start2) {
       const code = str.charCodeAt(end - 1);
       if (code !== 9 && code !== 32) {
         break;
       }
       end -= 1;
     }
-    return start3 === 0 && end === str.length ? str : str.slice(start3, end);
+    return start2 === 0 && end === str.length ? str : str.slice(start2, end);
   }
   var INVALID_UNICODE_HEADER_VALUE_CHARS = new RegExp("[\\u0000-\\u0008\\u000a-\\u001f\\u007f]+", "g");
   var INVALID_BYTE_STRING_HEADER_VALUE_CHARS = new RegExp("[^\\u0009\\u0020-\\u007e\\u0080-\\u00ff]+", "g");
@@ -4137,23 +4137,23 @@
   }
   var parameterNameRE = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
   function trimOWS(value) {
-    let start3 = 0;
+    let start2 = 0;
     let end = value.length;
-    while (start3 < end) {
-      const code = value.charCodeAt(start3);
+    while (start2 < end) {
+      const code = value.charCodeAt(start2);
       if (code !== 9 && code !== 32) {
         break;
       }
-      start3 += 1;
+      start2 += 1;
     }
-    while (end > start3) {
+    while (end > start2) {
       const code = value.charCodeAt(end - 1);
       if (code !== 9 && code !== 32) {
         break;
       }
       end -= 1;
     }
-    return start3 === 0 && end === value.length ? value : value.slice(start3, end);
+    return start2 === 0 && end === value.length ? value : value.slice(start2, end);
   }
   function decodeQuotedString(value) {
     const last2 = value.length - 1;
@@ -4179,11 +4179,11 @@
   function parseParameters(value) {
     const parameters = /* @__PURE__ */ Object.create(null);
     const str = String(value);
-    let start3 = 0;
+    let start2 = 0;
     let quoted = false;
     let escaped = false;
     function parseParameter(end) {
-      const part = trimOWS(str.slice(start3, end));
+      const part = trimOWS(str.slice(start2, end));
       const equals2 = part.indexOf("=");
       if (equals2 < 1) {
         return;
@@ -4213,7 +4213,7 @@
         quoted = true;
       } else if (code === 44 || code === 59) {
         parseParameter(i);
-        start3 = i + 1;
+        start2 = i + 1;
       }
     }
     parseParameter(str.length);
@@ -5337,11 +5337,11 @@
     if (typeof url !== "string") {
       return url;
     }
-    let start3 = 0;
-    while (start3 < url.length && url.charCodeAt(start3) <= 32) {
-      start3++;
+    let start2 = 0;
+    while (start2 < url.length && url.charCodeAt(start2) <= 32) {
+      start2++;
     }
-    return url.slice(start3).replace(urlParserControlCharacters, "");
+    return url.slice(start2).replace(urlParserControlCharacters, "");
   }
 
   // ../../node_modules/axios/lib/helpers/parseProtocol.js
@@ -7147,8 +7147,8 @@
   function resolveClock() {
     return typeof performance !== "undefined" && utils_default.isFunction(performance.now) ? () => performance.now() : Date.now;
   }
-  function elapsedSince(now, start3) {
-    return Math.max(0, Math.round(now() - start3));
+  function elapsedSince(now, start2) {
+    return Math.max(0, Math.round(now() - start2));
   }
   function dispatchRequest(_config) {
     const config = utils_default.toSafeFlatObject(_config);
@@ -7161,11 +7161,11 @@
     const adapter2 = adapters_default.getAdapter(config.adapter || defaults_default.adapter, config);
     assertValidRequestUrl(config, () => adapter2);
     const now = resolveClock();
-    const start3 = now();
+    const start2 = now();
     return adapter2(config).then(
       function onAdapterResolution(response) {
         throwIfCancellationRequested(config);
-        response.duration = elapsedSince(now, start3);
+        response.duration = elapsedSince(now, start2);
         config.response = response;
         try {
           response.data = transformData.call(config, config.transformResponse, response);
@@ -7179,7 +7179,7 @@
         if (!isCancel(reason)) {
           throwIfCancellationRequested(config);
           if (reason && reason.response) {
-            reason.response.duration = elapsedSince(now, start3);
+            reason.response.duration = elapsedSince(now, start2);
             config.response = reason.response;
             try {
               reason.response.data = transformData.call(
@@ -8730,19 +8730,19 @@
       if (a.getIsEqual(b)) {
         return 0;
       }
-      let start3;
+      let start2;
       let end;
       let reversed = b.getIsBefore(a);
       if (reversed) {
-        start3 = b;
+        start2 = b;
         end = a;
       } else {
-        start3 = a;
+        start2 = a;
         end = b;
       }
-      let currentMonth = start3.month;
-      let currentYear = start3.year;
-      let counter = 0 - start3.day;
+      let currentMonth = start2.month;
+      let currentYear = start2.year;
+      let counter = 0 - start2.day;
       while (!(currentMonth === end.month && currentYear === end.year)) {
         counter = counter + _Day.getDaysInMonth(currentYear, currentMonth);
         if (currentMonth === 12) {
@@ -11380,17 +11380,22 @@
   var barchartWebExcel = new ProductType("BARCHART-WEB-EXCEL", "BARCHART-WEB-EXCEL");
 
   // ../common-js/lib/data/EventType.js
-  var EventType = class _EventType extends Enum {
+  var _product, _contextKeys, _validators, _transformers;
+  var _EventType = class _EventType extends Enum {
     constructor(code, description, product, contextKeys, validators4, transformers2) {
       super(code, description);
+      __privateAdd(this, _product);
+      __privateAdd(this, _contextKeys);
+      __privateAdd(this, _validators);
+      __privateAdd(this, _transformers);
       argumentIsOptional(product, "product", ProductType, "ProductType");
       argumentIsOptional(contextKeys, "contextKeys", Array);
       argumentIsOptional(validators4, "validators", Object);
       argumentIsOptional(transformers2, "transformers", Object);
-      this._product = product || null;
-      this._contextKeys = contextKeys || [];
-      this._validators = validators4 || {};
-      this._transformers = transformers2 || {};
+      __privateSet(this, _product, product || null);
+      __privateSet(this, _contextKeys, contextKeys || []);
+      __privateSet(this, _validators, validators4 || {});
+      __privateSet(this, _transformers, transformers2 || {});
     }
     /**
      * The {@link ProductType} which the event applies to.
@@ -11399,7 +11404,7 @@
      * @returns {ProductType|null}
      */
     get product() {
-      return this._product;
+      return __privateGet(this, _product);
     }
     /**
      * The context keys.
@@ -11408,7 +11413,7 @@
      * @returns {Array}
      */
     get contextKeys() {
-      return this._contextKeys;
+      return __privateGet(this, _contextKeys);
     }
     /**
      * The validators.
@@ -11417,7 +11422,7 @@
      * @returns {Object}
      */
     get validators() {
-      return this._validators;
+      return __privateGet(this, _validators);
     }
     /**
      * The transformers.
@@ -11426,7 +11431,7 @@
      * @returns {Object}
      */
     get transformers() {
-      return this._transformers;
+      return __privateGet(this, _transformers);
     }
     /**
      * Returns the {@link EventType} which corresponds to the code supplied.
@@ -12150,6 +12155,11 @@
       return `[EventType (code=${this.code})]`;
     }
   };
+  _product = new WeakMap();
+  _contextKeys = new WeakMap();
+  _validators = new WeakMap();
+  _transformers = new WeakMap();
+  var EventType = _EventType;
   var validators3 = {};
   validators3.string = (x) => string(x) && x.length > 0;
   validators3.uuid = (x) => string(x) && x.length > 0 && validate_default(x);
@@ -12386,11 +12396,13 @@
   var barchartExcelCustomViewsLoaded = new EventType("BARCHART-EXCEL-CUSTOM-VIEWS-LOADED", "Custom Views Loaded", ProductType.BARCHART_EXCEL, ["userId", "moduleType", "isSet"]);
 
   // ../common-js/lib/data/serialization/EventSchema.js
+  var _schema2;
   var EventSchema = class extends Enum {
     constructor(schema) {
       argumentIsRequired(schema, "schema", Schema, "Schema");
       super(schema.name, schema.name);
-      this._schema = schema;
+      __privateAdd(this, _schema2);
+      __privateSet(this, _schema2, schema);
     }
     /**
      * The actual {@link Schema}.
@@ -12399,7 +12411,7 @@
      * @returns {Schema}
      */
     get schema() {
-      return this._schema;
+      return __privateGet(this, _schema2);
     }
     /**
      * A schema containing all data points for an event.
@@ -12426,6 +12438,7 @@
       return `[EventSchema (code=${this.code})]`;
     }
   };
+  _schema2 = new WeakMap();
   var complete = new EventSchema(
     SchemaBuilder.withName("complete").withField("customer", DataType.forEnum(CustomerType, "CustomerType")).withField("product", DataType.forEnum(ProductType, "ProductType")).withField("type", DataType.forEnum(EventType, "EventType")).withField("version", DataType.STRING, true).withField("timestamp", DataType.TIMESTAMP).withField("batch", DataType.STRING).withField("sequence", DataType.NUMBER).withField("context", DataType.ARRAY).schema
   );
@@ -12473,14 +12486,18 @@
   };
 
   // lib/gateway/EventGateway.js
-  var EventGateway = class _EventGateway extends Disposable {
+  var _started, _createEventEndpoint, _EventGateway_instances, checkStart_fn, _EventGateway_static, start_fn;
+  var _EventGateway = class _EventGateway extends Disposable {
     constructor(protocol, host, port) {
       super();
-      this._started = false;
+      __privateAdd(this, _EventGateway_instances);
+      __privateAdd(this, _started);
+      __privateAdd(this, _createEventEndpoint);
+      __privateSet(this, _started, false);
       const protocolType = Enum.fromCode(ProtocolType, protocol.toUpperCase());
-      this._createEventEndpoint = EndpointBuilder.for("create-events", "create events").withVerb(VerbType.POST).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      __privateSet(this, _createEventEndpoint, EndpointBuilder.for("create-events", "create events").withVerb(VerbType.POST).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("events", "events");
-      }).withBody("events").withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withRequestInterceptor(RequestInterceptor.fromDelegate(createEventRequestInterceptor)).withResponseInterceptor(responseInterceptorForEventDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
+      }).withBody("events").withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withRequestInterceptor(RequestInterceptor.fromDelegate(createEventRequestInterceptor)).withResponseInterceptor(responseInterceptorForEventDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
     }
     /**
      * Initializes the connection to the remote server and returns a promise
@@ -12491,7 +12508,7 @@
      * @returns {Promise<EventGateway>}
      */
     async start() {
-      this._started = true;
+      __privateSet(this, _started, true);
       return this;
     }
     /**
@@ -12503,9 +12520,9 @@
      * @returns {Promise<Schema.Event[]>}
      */
     async createEvents(events) {
-      checkStart.call(this);
+      __privateMethod(this, _EventGateway_instances, checkStart_fn).call(this);
       argumentIsArray(events, "events");
-      return await Gateway.invoke(this._createEventEndpoint, { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
+      return await Gateway.invoke(__privateGet(this, _createEventEndpoint), { events: events.map((event) => EventSchema.CLIENT.schema.format(event)) });
     }
     /**
      * Creates and starts a new {@link EventGateway} for an environment.
@@ -12534,7 +12551,8 @@
      * @returns {Promise<EventGateway>}
      */
     static async forDevelopment() {
-      return await start(new _EventGateway("https", Configuration.developmentHost, 443));
+      var _a4;
+      return await __privateMethod(_a4 = _EventGateway, _EventGateway_static, start_fn).call(_a4, new _EventGateway("https", Configuration.developmentHost, 443));
     }
     /**
      * Creates and starts a new {@link EventGateway} for the staging environment.
@@ -12545,7 +12563,8 @@
      * @returns {Promise<EventGateway>}
      */
     static async forStaging() {
-      return await start(new _EventGateway("https", Configuration.stagingHost, 443));
+      var _a4;
+      return await __privateMethod(_a4 = _EventGateway, _EventGateway_static, start_fn).call(_a4, new _EventGateway("https", Configuration.stagingHost, 443));
     }
     /**
      * Creates and starts a new {@link EventGateway} for the production environment.
@@ -12556,16 +12575,31 @@
      * @returns {Promise<EventGateway>}
      */
     static async forProduction() {
-      return await start(new _EventGateway("https", Configuration.productionHost, 443));
+      var _a4;
+      return await __privateMethod(_a4 = _EventGateway, _EventGateway_static, start_fn).call(_a4, new _EventGateway("https", Configuration.productionHost, 443));
     }
     toString() {
       return "[EventGateway]";
     }
   };
-  async function start(gateway) {
+  _started = new WeakMap();
+  _createEventEndpoint = new WeakMap();
+  _EventGateway_instances = new WeakSet();
+  checkStart_fn = function() {
+    if (this.getIsDisposed()) {
+      throw new Error("Unable to use gateway, the gateway has been disposed.");
+    }
+    if (!__privateGet(this, _started)) {
+      throw new Error("Unable to use gateway, the gateway has not started.");
+    }
+  };
+  _EventGateway_static = new WeakSet();
+  start_fn = async function(gateway) {
     await gateway.start();
     return gateway;
-  }
+  };
+  __privateAdd(_EventGateway, _EventGateway_static);
+  var EventGateway = _EventGateway;
   var createEventRequestInterceptor = async (request) => {
     try {
       await Promise.all(request.data.events.map((event) => FailureReason.validateSchema(EventSchema.CLIENT, event)));
@@ -12578,25 +12612,24 @@
   var responseInterceptorForEventDeserialization = ResponseInterceptor.fromDelegate((response) => {
     return JSON.parse(response.data);
   });
-  function checkStart() {
-    if (this.getIsDisposed()) {
-      throw new Error("Unable to use gateway, the gateway has been disposed.");
-    }
-    if (!this._started) {
-      throw new Error("Unable to use gateway, the gateway has not started.");
-    }
-  }
 
   // lib/engine/EventBatcher.js
+  var _eventGateway, _callback, _scheduler, _buffer, _running, _EventBatcher_instances, scheduleBuffer_fn, scheduleNextBuffer_fn, processBuffer_fn;
   var EventBatcher = class {
     constructor(eventGateway, callback2) {
+      __privateAdd(this, _EventBatcher_instances);
+      __privateAdd(this, _eventGateway);
+      __privateAdd(this, _callback);
+      __privateAdd(this, _scheduler);
+      __privateAdd(this, _buffer);
+      __privateAdd(this, _running);
       argumentIsRequired(eventGateway, "eventGateway", EventGateway, "EventGateway");
       argumentIsOptional(callback2, "callback", Function, "Function");
-      this._eventGateway = eventGateway;
-      this._callback = callback2;
-      this._scheduler = new Scheduler();
-      this._buffer = [];
-      this._running = false;
+      __privateSet(this, _eventGateway, eventGateway);
+      __privateSet(this, _callback, callback2);
+      __privateSet(this, _scheduler, new Scheduler());
+      __privateSet(this, _buffer, []);
+      __privateSet(this, _running, false);
     }
     /**
      * Begins queue processing. Items in the buffer will begin to be transmitted
@@ -12607,12 +12640,12 @@
      * @returns {Promise<void>}
      */
     async start() {
-      if (this._running) {
+      if (__privateGet(this, _running)) {
         return;
       }
-      this._scheduler = new Scheduler();
-      this._running = true;
-      await scheduleBuffer.call(this);
+      __privateSet(this, _scheduler, new Scheduler());
+      __privateSet(this, _running, true);
+      await __privateMethod(this, _EventBatcher_instances, scheduleBuffer_fn).call(this);
     }
     /**
      * Removes the current batch from the buffer and attempts to send it immediately.
@@ -12624,15 +12657,15 @@
      */
     async flush(stop) {
       argumentIsOptional(stop, "stop", Boolean);
-      if (!this._running) {
+      if (!__privateGet(this, _running)) {
         return;
       }
-      const batch = this._buffer;
-      this._buffer = [];
+      const batch = __privateGet(this, _buffer);
+      __privateSet(this, _buffer, []);
       if (stop) {
         this.stop();
       }
-      await processBuffer.call(this, batch);
+      await __privateMethod(this, _EventBatcher_instances, processBuffer_fn).call(this, batch);
     }
     /**
      * Stops the queue processing. Items in the buffer accumulate without being
@@ -12641,10 +12674,10 @@
      * @public
      */
     stop() {
-      this._running = false;
-      if (this._scheduler !== null) {
-        this._scheduler.dispose();
-        this._scheduler = null;
+      __privateSet(this, _running, false);
+      if (__privateGet(this, _scheduler) !== null) {
+        __privateGet(this, _scheduler).dispose();
+        __privateSet(this, _scheduler, null);
       }
     }
     /**
@@ -12653,7 +12686,7 @@
      * @public
      */
     clear() {
-      this._buffer = [];
+      __privateSet(this, _buffer, []);
     }
     /**
      * Adds a new event to the buffer.
@@ -12662,40 +12695,46 @@
      * @param {Schema.Event|Callbacks.EventGenerator} event
      */
     push(event) {
-      this._buffer.push(event);
+      __privateGet(this, _buffer).push(event);
     }
     toString() {
       return "[EventBatcher]";
     }
   };
-  async function scheduleBuffer() {
-    if (!this._running) {
+  _eventGateway = new WeakMap();
+  _callback = new WeakMap();
+  _scheduler = new WeakMap();
+  _buffer = new WeakMap();
+  _running = new WeakMap();
+  _EventBatcher_instances = new WeakSet();
+  scheduleBuffer_fn = async function() {
+    if (!__privateGet(this, _running)) {
       return;
     }
-    if (this._buffer.length !== 0) {
-      const batch = this._buffer;
-      this._buffer = [];
-      await processBuffer.call(this, batch);
+    if (__privateGet(this, _buffer).length !== 0) {
+      const batch = __privateGet(this, _buffer);
+      __privateSet(this, _buffer, []);
+      await __privateMethod(this, _EventBatcher_instances, processBuffer_fn).call(this, batch);
     }
-    if (this._running) {
-      scheduleNextBuffer.call(this);
+    if (__privateGet(this, _running)) {
+      __privateMethod(this, _EventBatcher_instances, scheduleNextBuffer_fn).call(this);
     }
-  }
-  async function scheduleNextBuffer() {
-    const scheduler = this._scheduler;
+  };
+  scheduleNextBuffer_fn = async function() {
+    const scheduler = __privateGet(this, _scheduler);
     let started = false;
     try {
       await scheduler.schedule(() => {
         started = true;
-        return scheduleBuffer.call(this);
+        return __privateMethod(this, _EventBatcher_instances, scheduleBuffer_fn).call(this);
       }, 5e3, "scheduleBuffer");
     } catch (e) {
       if (started || !scheduler.disposed) {
         console.error("Failed to process the event buffer", e);
       }
     }
-  }
-  async function processBuffer(batch) {
+  };
+  processBuffer_fn = async function(batch) {
     const events = [];
     for (const item of batch) {
       try {
@@ -12708,25 +12747,28 @@
       return;
     }
     try {
-      const response = await this._eventGateway.createEvents(events);
-      if (this._callback) {
-        this._callback(response);
+      const response = await __privateGet(this, _eventGateway).createEvents(events);
+      if (__privateGet(this, _callback)) {
+        __privateGet(this, _callback).call(this, response);
       }
       return response;
     } catch (e) {
       console.error("Failed to transmit events to Barchart Usage Tracking Service", e);
       return null;
     }
-  }
+  };
 
   // ../common-js/lib/data/EventJobStatus.js
+  var _initial, _terminal;
   var EventJobStatus = class extends Enum {
     constructor(code, description, initial, terminal) {
       super(code, description);
+      __privateAdd(this, _initial);
+      __privateAdd(this, _terminal);
       argumentIsRequired(initial, "initial", Boolean);
       argumentIsRequired(terminal, "terminal", Boolean);
-      this._initial = initial;
-      this._terminal = terminal;
+      __privateSet(this, _initial, initial);
+      __privateSet(this, _terminal, terminal);
     }
     /**
      * Indicates if the status represents an initial state.
@@ -12735,7 +12777,7 @@
      * @returns {Boolean}
      */
     get initial() {
-      return this._initial;
+      return __privateGet(this, _initial);
     }
     /**
      * Indicates if the status represents a terminal state.
@@ -12744,7 +12786,7 @@
      * @returns {Boolean}
      */
     get terminal() {
-      return this._terminal;
+      return __privateGet(this, _terminal);
     }
     /**
      * The job is in-progress.
@@ -12790,17 +12832,21 @@
       return `[EventJobStatus (code=${this.code})]`;
     }
   };
+  _initial = new WeakMap();
+  _terminal = new WeakMap();
   var running = new EventJobStatus("RUNNING", "Running", true, false);
   var complete2 = new EventJobStatus("COMPLETE", "Complete", false, true);
   var timeout = new EventJobStatus("TIMEOUT", "Timeout", false, true);
   var failed = new EventJobStatus("FAILED", "Failed", false, true);
 
   // ../common-js/lib/data/serialization/EventJobSchema.js
+  var _schema3;
   var EventJobSchema = class extends Enum {
     constructor(schema) {
       argumentIsRequired(schema, "schema", Schema, "Schema");
       super(schema.name, schema.name);
-      this._schema = schema;
+      __privateAdd(this, _schema3);
+      __privateSet(this, _schema3, schema);
     }
     /**
      * The actual {@link Schema}.
@@ -12809,7 +12855,7 @@
      * @returns {Schema}
      */
     get schema() {
-      return this._schema;
+      return __privateGet(this, _schema3);
     }
     /**
      * Data required to get report.
@@ -12829,7 +12875,7 @@
      * @returns {EventJobSchema}
      */
     static get START() {
-      return start2;
+      return start;
     }
     /**
      * Data required to process report.
@@ -12845,10 +12891,11 @@
       return `[EventJobSchema (code=${this.code})]`;
     }
   };
+  _schema3 = new WeakMap();
   var get = new EventJobSchema(
     SchemaBuilder.withName("get").withField("source", DataType.STRING).schema
   );
-  var start2 = new EventJobSchema(
+  var start = new EventJobSchema(
     SchemaBuilder.withName("start").withField("filter.customer", DataType.forEnum(CustomerType, "CustomerType")).withField("filter.product", DataType.forEnum(ProductType, "ProductType")).withArray("filter.types", DataType.forEnum(EventType, "EventType"), true).withField("filter.start", DataType.TIMESTAMP, true).withField("filter.end", DataType.TIMESTAMP, true).withField("output.delimiter", DataType.STRING, true).withField("output.bucketName", DataType.STRING, true).withField("output.bucketKey", DataType.STRING, true).schema
   );
   var process2 = new EventJobSchema(

@@ -28,6 +28,14 @@ import Configuration from '../common/Configuration.js';
  * @param {Schema.ReportCredentials} credentials - The credentials for authenticate.
  */
 export default class ReportGateway extends Disposable {
+	#started;
+
+	#startReportEndpoint;
+	#getReportAvailabilityEndpoint;
+	#getReportEndpoint;
+	#checkAuthenticationEndpoint;
+	#getVersionEndpoint;
+
 	constructor(protocol, host, port, credentials) {
 		super();
 
@@ -38,11 +46,11 @@ export default class ReportGateway extends Disposable {
 		assert.argumentIsRequired(credentials.username, 'credentials.username', String, 'String');
 		assert.argumentIsRequired(credentials.password, 'credentials.password', String, 'String');
 
-		this._started = false;
+		this.#started = false;
 
 		const protocolType = Enum.fromCode(ProtocolType, protocol.toUpperCase());
 
-		this._startReportEndpoint = EndpointBuilder.for('start-report', 'start report')
+		this.#startReportEndpoint = EndpointBuilder.for('start-report', 'start report')
 			.withVerb(VerbType.POST)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -57,7 +65,7 @@ export default class ReportGateway extends Disposable {
 			.withErrorInterceptor(ErrorInterceptor.GENERAL)
 			.endpoint;
 
-		this._getReportAvailabilityEndpoint = EndpointBuilder.for('get-report-availability', 'get report availability')
+		this.#getReportAvailabilityEndpoint = EndpointBuilder.for('get-report-availability', 'get report availability')
 			.withVerb(VerbType.GET)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -73,7 +81,7 @@ export default class ReportGateway extends Disposable {
 			.withErrorInterceptor(ErrorInterceptor.GENERAL)
 			.endpoint;
 
-		this._getReportEndpoint = EndpointBuilder.for('get-report', 'get report')
+		this.#getReportEndpoint = EndpointBuilder.for('get-report', 'get report')
 			.withVerb(VerbType.GET)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -88,7 +96,7 @@ export default class ReportGateway extends Disposable {
 			.withErrorInterceptor(ErrorInterceptor.GENERAL)
 			.endpoint;
 
-		this._checkAuthenticationEndpoint = EndpointBuilder.for('check-authentication', 'get user authentication')
+		this.#checkAuthenticationEndpoint = EndpointBuilder.for('check-authentication', 'get user authentication')
 			.withVerb(VerbType.GET)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -103,7 +111,7 @@ export default class ReportGateway extends Disposable {
 			.withErrorInterceptor(ErrorInterceptor.GENERAL)
 			.endpoint;
 
-		this._getVersionEndpoint = EndpointBuilder.for('get-service-version', 'get service version')
+		this.#getVersionEndpoint = EndpointBuilder.for('get-service-version', 'get service version')
 			.withVerb(VerbType.GET)
 			.withProtocol(protocolType)
 			.withHost(host)
@@ -127,7 +135,7 @@ export default class ReportGateway extends Disposable {
 	 * @returns {Promise<ReportGateway>}
 	 */
 	async start() {
-		this._started = true;
+		this.#started = true;
 
 		return this;
 	}
@@ -142,12 +150,12 @@ export default class ReportGateway extends Disposable {
 	 * @returns {Promise<Schema.ReportStatus>}
 	 */
 	async startReport(filter, output) {
-		checkStart.call(this);
+		this.#checkStart();
 
 		assert.argumentIsRequired(filter, 'filter', Object);
 		assert.argumentIsOptional(output, 'output', Object);
 
-		return await Gateway.invoke(this._startReportEndpoint, EventJobSchema.START.schema.format({ filter, output }));
+		return await Gateway.invoke(this.#startReportEndpoint, EventJobSchema.START.schema.format({ filter, output }));
 	}
 
 	/**
@@ -159,11 +167,11 @@ export default class ReportGateway extends Disposable {
 	 * @return {Promise<Schema.ReportStatus>}
 	 */
 	async getReportAvailability(source) {
-		checkStart.call(this);
+		this.#checkStart();
 
 		assert.argumentIsRequired(source, 'source', String);
 
-		return await Gateway.invoke(this._getReportAvailabilityEndpoint, { source });
+		return await Gateway.invoke(this.#getReportAvailabilityEndpoint, { source });
 	}
 
 	/**
@@ -176,11 +184,11 @@ export default class ReportGateway extends Disposable {
 	 * @return {Promise<ReportDownloadLink>}
 	 */
 	async getReport(source) {
-		checkStart.call(this);
+		this.#checkStart();
 
 		assert.argumentIsRequired(source, 'source', String);
 
-		return await Gateway.invoke(this._getReportEndpoint, { source });
+		return await Gateway.invoke(this.#getReportEndpoint, { source });
 	}
 
 	/**
@@ -192,9 +200,9 @@ export default class ReportGateway extends Disposable {
 	 * @return {Promise<AuthenticationMetadata>}
 	 */
 	async checkAuthentication() {
-		checkStart.call(this);
+		this.#checkStart();
 
-		return await Gateway.invoke(this._checkAuthenticationEndpoint, {});
+		return await Gateway.invoke(this.#checkAuthenticationEndpoint, {});
 	}
 
 	/**
@@ -205,9 +213,9 @@ export default class ReportGateway extends Disposable {
 	 * @return {Promise<ServiceMetadata>}
 	 */
 	async getVersion() {
-		checkStart.call(this);
+		this.#checkStart();
 
-		return await Gateway.invoke(this._getVersionEndpoint, {});
+		return await Gateway.invoke(this.#getVersionEndpoint, {});
 	}
 
 	/**
@@ -240,7 +248,7 @@ export default class ReportGateway extends Disposable {
 	 * @returns {Promise<ReportGateway>}
 	 */
 	static async forStaging(credentials) {
-		return await start(new ReportGateway('https', Configuration.stagingHost, 443, credentials));
+		return await ReportGateway.#start(new ReportGateway('https', Configuration.stagingHost, 443, credentials));
 	}
 
 	/**
@@ -253,11 +261,27 @@ export default class ReportGateway extends Disposable {
 	 * @returns {Promise<ReportGateway>}
 	 */
 	static async forProduction(credentials) {
-		return await start(new ReportGateway('https', Configuration.productionHost, 443, credentials));
+		return await ReportGateway.#start(new ReportGateway('https', Configuration.productionHost, 443, credentials));
 	}
 
 	toString() {
 		return '[ReportGateway]';
+	}
+
+	#checkStart() {
+		if (this.disposed) {
+			throw new Error('Unable to use gateway, the gateway has been disposed.');
+		}
+
+		if (!this.#started) {
+			throw new Error('Unable to use gateway, the gateway has not started.');
+		}
+	}
+
+	static async #start(gateway) {
+		await gateway.start();
+
+		return gateway;
 	}
 }
 
@@ -300,19 +324,3 @@ const responseInterceptorForGetVersion = ResponseInterceptor.fromDelegate((respo
 		console.log('Error deserializing report service version', e);
 	}
 });
-
-async function start(gateway) {
-	await gateway.start();
-
-	return gateway;
-}
-
-function checkStart() {
-	if (this.getIsDisposed()) {
-		throw new Error('Unable to use gateway, the gateway has been disposed.');
-	}
-
-	if (!this._started) {
-		throw new Error('Unable to use gateway, the gateway has not started.');
-	}
-}

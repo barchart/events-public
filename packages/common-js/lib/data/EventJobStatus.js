@@ -12,14 +12,17 @@ import Enum from '@barchart/common-js/lang/Enum.js';
  * @param {Boolean} terminal
  */
 export default class EventJobStatus extends Enum {
+	#initial;
+	#terminal;
+
 	constructor(code, description, initial, terminal) {
 		super(code, description);
 
 		assert.argumentIsRequired(initial, 'initial', Boolean);
 		assert.argumentIsRequired(terminal, 'terminal', Boolean);
 
-		this._initial = initial;
-		this._terminal = terminal;
+		this.#initial = initial;
+		this.#terminal = terminal;
 	}
 
 	/**
@@ -29,7 +32,7 @@ export default class EventJobStatus extends Enum {
 	 * @returns {Boolean}
 	 */
 	get initial() {
-		return this._initial;
+		return this.#initial;
 	}
 
 	/**
@@ -39,7 +42,7 @@ export default class EventJobStatus extends Enum {
 	 * @returns {Boolean}
 	 */
 	get terminal() {
-		return this._terminal;
+		return this.#terminal;
 	}
 
 	/**

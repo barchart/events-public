@@ -21,6 +21,11 @@ import ProductType from './ProductType.js';
  * @param {Object=} transformers
  */
 export default class EventType extends Enum {
+	#product;
+	#contextKeys;
+	#validators;
+	#transformers;
+
 	constructor(code, description, product, contextKeys, validators, transformers) {
 		super(code, description);
 
@@ -29,10 +34,10 @@ export default class EventType extends Enum {
 		assert.argumentIsOptional(validators, 'validators', Object);
 		assert.argumentIsOptional(transformers, 'transformers', Object);
 
-		this._product = product || null;
-		this._contextKeys = contextKeys || [ ];
-		this._validators = validators || { };
-		this._transformers = transformers || { };
+		this.#product = product || null;
+		this.#contextKeys = contextKeys || [ ];
+		this.#validators = validators || { };
+		this.#transformers = transformers || { };
 	}
 
 	/**
@@ -42,7 +47,7 @@ export default class EventType extends Enum {
 	 * @returns {ProductType|null}
 	 */
 	get product() {
-		return this._product;
+		return this.#product;
 	}
 
 	/**
@@ -52,7 +57,7 @@ export default class EventType extends Enum {
 	 * @returns {Array}
 	 */
 	get contextKeys() {
-		return this._contextKeys;
+		return this.#contextKeys;
 	}
 
 	/**
@@ -62,7 +67,7 @@ export default class EventType extends Enum {
 	 * @returns {Object}
 	 */
 	get validators() {
-		return this._validators;
+		return this.#validators;
 	}
 
 	/**
@@ -72,7 +77,7 @@ export default class EventType extends Enum {
 	 * @returns {Object}
 	 */
 	get transformers() {
-		return this._transformers;
+		return this.#transformers;
 	}
 
 	/**

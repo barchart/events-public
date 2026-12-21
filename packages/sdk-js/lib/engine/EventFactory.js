@@ -16,16 +16,22 @@ import ProductType from '@barchart/events-api-common/data/ProductType.js';
  * @param {String} version
  */
 export default class EventFactory {
+	#customer;
+	#product;
+	#version;
+
+	#contextCache;
+
 	constructor(customer, product, version) {
 		assert.argumentIsRequired(customer, 'customer', CustomerType, 'CustomerType');
 		assert.argumentIsRequired(product, 'product', ProductType, 'ProductType');
 		assert.argumentIsRequired(version, 'version', String, 'String');
 
-		this._customer = customer;
-		this._product = product;
-		this._version = version;
+		this.#customer = customer;
+		this.#product = product;
+		this.#version = version;
 
-		this._contextCache = new Map();
+		this.#contextCache = new Map();
 	}
 
 	/**
@@ -40,7 +46,7 @@ export default class EventFactory {
 		assert.argumentIsRequired(key, 'key', String);
 		assert.argumentIsRequired(value, 'value', String);
 
-		this._contextCache.set(key, value);
+		this.#contextCache.set(key, value);
 	}
 
 	/**
@@ -52,7 +58,7 @@ export default class EventFactory {
 	clearContext(key) {
 		assert.argumentIsRequired(key, 'key', String);
 
-		this._contextCache.delete(key);
+		this.#contextCache.delete(key);
 	}
 
 	/**
@@ -61,7 +67,7 @@ export default class EventFactory {
 	 * @public
 	 */
 	resetContext() {
-		this._contextCache = new Map();
+		this.#contextCache = new Map();
 	}
 
 	/**
@@ -80,17 +86,17 @@ export default class EventFactory {
 		if (is.array(context)) {
 			assert.argumentIsArray(context, 'context');
 
-			c = contextFromArray(type, context, this._contextCache);
+			c = this.#contextFromArray(type, context);
 		} else {
 			assert.argumentIsRequired(context, 'context', Object);
 
-			c = contextFromObject(type, context, this._contextCache);
+			c = this.#contextFromObject(type, context);
 		}
 
 		return {
-			customer: this._customer,
-			product: this._product,
-			version: this._version,
+			customer: this.#customer,
+			product: this.#product,
+			version: this.#version,
 			type: type,
 			timestamp: Timestamp.now().timestamp,
 			context: c
@@ -113,46 +119,50 @@ export default class EventFactory {
 	toString() {
 		return '[EventFactory]';
 	}
-}
 
-function contextFromArray(type, context, contextCache) {
-	return context.map((value, index) => {
-		if (value !== null) {
-			return value;
-		}
+	#contextFromArray(type, context) {
+		const contextCache = this.#contextCache;
 
-		let cached = null;
+		return context.map((value, index) => {
+			if (value !== null) {
+				return value;
+			}
 
-		const keys = type.contextKeys;
+			let cached = null;
 
-		if (index < keys.length) {
-			const key = keys[index];
+			const keys = type.contextKeys;
+
+			if (index < keys.length) {
+				const key = keys[index];
+
+				if (contextCache.has(key)) {
+					cached = contextCache.get(key);
+				}
+			}
+
+			return cached;
+		});
+	}
+
+	#contextFromObject(type, context) {
+		const contextCache = this.#contextCache;
+
+		return type.contextKeys.map((key) => {
+			let value;
 
 			if (contextCache.has(key)) {
-				cached = contextCache.get(key);
+				value = contextCache.get(key);
+			} else {
+				const provided = context[key];
+
+				value = provided || null;
+
+				if (provided === false || provided === 0) {
+					value = provided;
+				}
 			}
-		}
 
-		return cached;
-	});
-}
-
-function contextFromObject(type, context, contextCache) {
-	return type.contextKeys.map((key) => {
-		let value;
-
-		if (contextCache.has(key)) {
-			value = contextCache.get(key);
-		} else {
-			const provided = context[key];
-
-			value = provided || null;
-
-			if (provided === false || provided === 0) {
-				value = provided;
-			}
-		}
-
-		return value;
-	});
+			return value;
+		});
+	}
 }

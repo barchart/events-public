@@ -14,17 +14,25 @@ import EventGateway from '../gateway/EventGateway.js';
  * @param {Function=} callback
  */
 export default class EventBatcher {
+	#eventGateway;
+	#callback;
+
+	#scheduler;
+
+	#buffer;
+	#running;
+
 	constructor(eventGateway, callback) {
 		assert.argumentIsRequired(eventGateway, 'eventGateway', EventGateway, 'EventGateway');
 		assert.argumentIsOptional(callback, 'callback', Function, 'Function');
 
-		this._eventGateway = eventGateway;
-		this._callback = callback;
+		this.#eventGateway = eventGateway;
+		this.#callback = callback;
 
-		this._scheduler = new Scheduler();
+		this.#scheduler = new Scheduler();
 
-		this._buffer = [ ];
-		this._running = false;
+		this.#buffer = [ ];
+		this.#running = false;
 	}
 
 	/**
@@ -36,14 +44,14 @@ export default class EventBatcher {
 	 * @returns {Promise<void>}
 	 */
 	async start() {
-		if (this._running) {
+		if (this.#running) {
 			return;
 		}
 
-		this._scheduler = new Scheduler();
-		this._running = true;
+		this.#scheduler = new Scheduler();
+		this.#running = true;
 
-		await scheduleBuffer.call(this);
+		await this.#scheduleBuffer();
 	}
 
 	/**
@@ -57,18 +65,18 @@ export default class EventBatcher {
 	async flush(stop) {
 		assert.argumentIsOptional(stop, 'stop', Boolean);
 
-		if (!this._running) {
+		if (!this.#running) {
 			return;
 		}
 
-		const batch = this._buffer;
-		this._buffer = [ ];
+		const batch = this.#buffer;
+		this.#buffer = [ ];
 
 		if (stop) {
 			this.stop();
 		}
 
-		await processBuffer.call(this, batch);
+		await this.#processBuffer(batch);
 	}
 
 	/**
@@ -78,11 +86,11 @@ export default class EventBatcher {
 	 * @public
 	 */
 	stop() {
-		this._running = false;
+		this.#running = false;
 
-		if (this._scheduler !== null) {
-			this._scheduler.dispose();
-			this._scheduler = null;
+		if (this.#scheduler !== null) {
+			this.#scheduler.dispose();
+			this.#scheduler = null;
 		}
 	}
 
@@ -92,7 +100,7 @@ export default class EventBatcher {
 	 * @public
 	 */
 	clear() {
-		this._buffer = [ ];
+		this.#buffer = [ ];
 	}
 
 	/**
@@ -102,74 +110,74 @@ export default class EventBatcher {
 	 * @param {Schema.Event|Callbacks.EventGenerator} event
 	 */
 	push(event) {
-		this._buffer.push(event);
+		this.#buffer.push(event);
 	}
 
 	toString() {
 		return '[EventBatcher]';
 	}
-}
 
-async function scheduleBuffer() {
-	if (!this._running) {
-		return;
-	}
+	async #scheduleBuffer() {
+		if (!this.#running) {
+			return;
+		}
 
-	if (this._buffer.length !== 0) {
-		const batch = this._buffer;
-		this._buffer = [ ];
+		if (this.#buffer.length !== 0) {
+			const batch = this.#buffer;
+			this.#buffer = [ ];
 
-		await processBuffer.call(this, batch);
-	}
+			await this.#processBuffer(batch);
+		}
 
-	if (this._running) {
-		scheduleNextBuffer.call(this);
-	}
-}
-
-async function scheduleNextBuffer() {
-	const scheduler = this._scheduler;
-	let started = false;
-
-	try {
-		await scheduler.schedule(() => {
-			started = true;
-
-			return scheduleBuffer.call(this);
-		}, 5000, 'scheduleBuffer');
-	} catch (e) {
-		if (started || !scheduler.disposed) {
-			console.error('Failed to process the event buffer', e);
+		if (this.#running) {
+			this.#scheduleNextBuffer();
 		}
 	}
-}
 
-async function processBuffer(batch) {
-	const events = [ ];
+	async #scheduleNextBuffer() {
+		const scheduler = this.#scheduler;
+		let started = false;
 
-	for (const item of batch) {
 		try {
-			events.push(is.fn(item) ? item() : item);
+			await scheduler.schedule(() => {
+				started = true;
+
+				return this.#scheduleBuffer();
+			}, 5000, 'scheduleBuffer');
 		} catch (e) {
-			console.error('Failed to generate an event for Barchart Usage Tracking Service', e);
+			if (started || !scheduler.disposed) {
+				console.error('Failed to process the event buffer', e);
+			}
 		}
 	}
 
-	if (events.length === 0) {
-		return;
-	}
+	async #processBuffer(batch) {
+		const events = [ ];
 
-	try {
-		const response = await this._eventGateway.createEvents(events);
-
-		if (this._callback) {
-			this._callback(response);
+		for (const item of batch) {
+			try {
+				events.push(is.fn(item) ? item() : item);
+			} catch (e) {
+				console.error('Failed to generate an event for Barchart Usage Tracking Service', e);
+			}
 		}
 
-		return response;
-	} catch (e) {
-		console.error('Failed to transmit events to Barchart Usage Tracking Service', e);
+		if (events.length === 0) {
+			return;
+		}
 
-		return null;
+		try {
+			const response = await this.#eventGateway.createEvents(events);
+
+			if (this.#callback) {
+				this.#callback(response);
+			}
+
+			return response;
+		} catch (e) {
+			console.error('Failed to transmit events to Barchart Usage Tracking Service', e);
+
+			return null;
+		}
 	}
 }

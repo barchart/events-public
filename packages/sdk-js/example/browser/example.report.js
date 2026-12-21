@@ -3753,23 +3753,23 @@
 
   // ../../node_modules/axios/lib/helpers/sanitizeHeaderValue.js
   function trimSPorHTAB(str) {
-    let start3 = 0;
+    let start2 = 0;
     let end = str.length;
-    while (start3 < end) {
-      const code = str.charCodeAt(start3);
+    while (start2 < end) {
+      const code = str.charCodeAt(start2);
       if (code !== 9 && code !== 32) {
         break;
       }
-      start3 += 1;
+      start2 += 1;
     }
-    while (end > start3) {
+    while (end > start2) {
       const code = str.charCodeAt(end - 1);
       if (code !== 9 && code !== 32) {
         break;
       }
       end -= 1;
     }
-    return start3 === 0 && end === str.length ? str : str.slice(start3, end);
+    return start2 === 0 && end === str.length ? str : str.slice(start2, end);
   }
   var INVALID_UNICODE_HEADER_VALUE_CHARS = new RegExp("[\\u0000-\\u0008\\u000a-\\u001f\\u007f]+", "g");
   var INVALID_BYTE_STRING_HEADER_VALUE_CHARS = new RegExp("[^\\u0009\\u0020-\\u007e\\u0080-\\u00ff]+", "g");
@@ -3811,23 +3811,23 @@
   }
   var parameterNameRE = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
   function trimOWS(value) {
-    let start3 = 0;
+    let start2 = 0;
     let end = value.length;
-    while (start3 < end) {
-      const code = value.charCodeAt(start3);
+    while (start2 < end) {
+      const code = value.charCodeAt(start2);
       if (code !== 9 && code !== 32) {
         break;
       }
-      start3 += 1;
+      start2 += 1;
     }
-    while (end > start3) {
+    while (end > start2) {
       const code = value.charCodeAt(end - 1);
       if (code !== 9 && code !== 32) {
         break;
       }
       end -= 1;
     }
-    return start3 === 0 && end === value.length ? value : value.slice(start3, end);
+    return start2 === 0 && end === value.length ? value : value.slice(start2, end);
   }
   function decodeQuotedString(value) {
     const last2 = value.length - 1;
@@ -3853,11 +3853,11 @@
   function parseParameters(value) {
     const parameters = /* @__PURE__ */ Object.create(null);
     const str = String(value);
-    let start3 = 0;
+    let start2 = 0;
     let quoted = false;
     let escaped = false;
     function parseParameter(end) {
-      const part = trimOWS(str.slice(start3, end));
+      const part = trimOWS(str.slice(start2, end));
       const equals2 = part.indexOf("=");
       if (equals2 < 1) {
         return;
@@ -3887,7 +3887,7 @@
         quoted = true;
       } else if (code === 44 || code === 59) {
         parseParameter(i);
-        start3 = i + 1;
+        start2 = i + 1;
       }
     }
     parseParameter(str.length);
@@ -5011,11 +5011,11 @@
     if (typeof url !== "string") {
       return url;
     }
-    let start3 = 0;
-    while (start3 < url.length && url.charCodeAt(start3) <= 32) {
-      start3++;
+    let start2 = 0;
+    while (start2 < url.length && url.charCodeAt(start2) <= 32) {
+      start2++;
     }
-    return url.slice(start3).replace(urlParserControlCharacters, "");
+    return url.slice(start2).replace(urlParserControlCharacters, "");
   }
 
   // ../../node_modules/axios/lib/helpers/parseProtocol.js
@@ -6821,8 +6821,8 @@
   function resolveClock() {
     return typeof performance !== "undefined" && utils_default.isFunction(performance.now) ? () => performance.now() : Date.now;
   }
-  function elapsedSince(now, start3) {
-    return Math.max(0, Math.round(now() - start3));
+  function elapsedSince(now, start2) {
+    return Math.max(0, Math.round(now() - start2));
   }
   function dispatchRequest(_config) {
     const config = utils_default.toSafeFlatObject(_config);
@@ -6835,11 +6835,11 @@
     const adapter2 = adapters_default.getAdapter(config.adapter || defaults_default.adapter, config);
     assertValidRequestUrl(config, () => adapter2);
     const now = resolveClock();
-    const start3 = now();
+    const start2 = now();
     return adapter2(config).then(
       function onAdapterResolution(response) {
         throwIfCancellationRequested(config);
-        response.duration = elapsedSince(now, start3);
+        response.duration = elapsedSince(now, start2);
         config.response = response;
         try {
           response.data = transformData.call(config, config.transformResponse, response);
@@ -6853,7 +6853,7 @@
         if (!isCancel(reason)) {
           throwIfCancellationRequested(config);
           if (reason && reason.response) {
-            reason.response.duration = elapsedSince(now, start3);
+            reason.response.duration = elapsedSince(now, start2);
             config.response = reason.response;
             try {
               reason.response.data = transformData.call(
@@ -8427,19 +8427,19 @@
       if (a.getIsEqual(b)) {
         return 0;
       }
-      let start3;
+      let start2;
       let end;
       let reversed = b.getIsBefore(a);
       if (reversed) {
-        start3 = b;
+        start2 = b;
         end = a;
       } else {
-        start3 = a;
+        start2 = a;
         end = b;
       }
-      let currentMonth = start3.month;
-      let currentYear = start3.year;
-      let counter = 0 - start3.day;
+      let currentMonth = start2.month;
+      let currentYear = start2.year;
+      let counter = 0 - start2.day;
       while (!(currentMonth === end.month && currentYear === end.year)) {
         counter = counter + _Day.getDaysInMonth(currentYear, currentMonth);
         if (currentMonth === 12) {
@@ -11077,17 +11077,22 @@
   var barchartWebExcel = new ProductType("BARCHART-WEB-EXCEL", "BARCHART-WEB-EXCEL");
 
   // ../common-js/lib/data/EventType.js
-  var EventType = class _EventType extends Enum {
+  var _product, _contextKeys, _validators, _transformers;
+  var _EventType = class _EventType extends Enum {
     constructor(code, description, product, contextKeys, validators4, transformers2) {
       super(code, description);
+      __privateAdd(this, _product);
+      __privateAdd(this, _contextKeys);
+      __privateAdd(this, _validators);
+      __privateAdd(this, _transformers);
       argumentIsOptional(product, "product", ProductType, "ProductType");
       argumentIsOptional(contextKeys, "contextKeys", Array);
       argumentIsOptional(validators4, "validators", Object);
       argumentIsOptional(transformers2, "transformers", Object);
-      this._product = product || null;
-      this._contextKeys = contextKeys || [];
-      this._validators = validators4 || {};
-      this._transformers = transformers2 || {};
+      __privateSet(this, _product, product || null);
+      __privateSet(this, _contextKeys, contextKeys || []);
+      __privateSet(this, _validators, validators4 || {});
+      __privateSet(this, _transformers, transformers2 || {});
     }
     /**
      * The {@link ProductType} which the event applies to.
@@ -11096,7 +11101,7 @@
      * @returns {ProductType|null}
      */
     get product() {
-      return this._product;
+      return __privateGet(this, _product);
     }
     /**
      * The context keys.
@@ -11105,7 +11110,7 @@
      * @returns {Array}
      */
     get contextKeys() {
-      return this._contextKeys;
+      return __privateGet(this, _contextKeys);
     }
     /**
      * The validators.
@@ -11114,7 +11119,7 @@
      * @returns {Object}
      */
     get validators() {
-      return this._validators;
+      return __privateGet(this, _validators);
     }
     /**
      * The transformers.
@@ -11123,7 +11128,7 @@
      * @returns {Object}
      */
     get transformers() {
-      return this._transformers;
+      return __privateGet(this, _transformers);
     }
     /**
      * Returns the {@link EventType} which corresponds to the code supplied.
@@ -11847,6 +11852,11 @@
       return `[EventType (code=${this.code})]`;
     }
   };
+  _product = new WeakMap();
+  _contextKeys = new WeakMap();
+  _validators = new WeakMap();
+  _transformers = new WeakMap();
+  var EventType = _EventType;
   var validators3 = {};
   validators3.string = (x) => string(x) && x.length > 0;
   validators3.uuid = (x) => string(x) && x.length > 0 && validate_default(x);
@@ -12083,13 +12093,16 @@
   var barchartExcelCustomViewsLoaded = new EventType("BARCHART-EXCEL-CUSTOM-VIEWS-LOADED", "Custom Views Loaded", ProductType.BARCHART_EXCEL, ["userId", "moduleType", "isSet"]);
 
   // ../common-js/lib/data/EventJobStatus.js
+  var _initial, _terminal;
   var EventJobStatus = class extends Enum {
     constructor(code, description, initial, terminal) {
       super(code, description);
+      __privateAdd(this, _initial);
+      __privateAdd(this, _terminal);
       argumentIsRequired(initial, "initial", Boolean);
       argumentIsRequired(terminal, "terminal", Boolean);
-      this._initial = initial;
-      this._terminal = terminal;
+      __privateSet(this, _initial, initial);
+      __privateSet(this, _terminal, terminal);
     }
     /**
      * Indicates if the status represents an initial state.
@@ -12098,7 +12111,7 @@
      * @returns {Boolean}
      */
     get initial() {
-      return this._initial;
+      return __privateGet(this, _initial);
     }
     /**
      * Indicates if the status represents a terminal state.
@@ -12107,7 +12120,7 @@
      * @returns {Boolean}
      */
     get terminal() {
-      return this._terminal;
+      return __privateGet(this, _terminal);
     }
     /**
      * The job is in-progress.
@@ -12153,17 +12166,21 @@
       return `[EventJobStatus (code=${this.code})]`;
     }
   };
+  _initial = new WeakMap();
+  _terminal = new WeakMap();
   var running = new EventJobStatus("RUNNING", "Running", true, false);
   var complete = new EventJobStatus("COMPLETE", "Complete", false, true);
   var timeout = new EventJobStatus("TIMEOUT", "Timeout", false, true);
   var failed = new EventJobStatus("FAILED", "Failed", false, true);
 
   // ../common-js/lib/data/serialization/EventJobSchema.js
+  var _schema2;
   var EventJobSchema = class extends Enum {
     constructor(schema) {
       argumentIsRequired(schema, "schema", Schema, "Schema");
       super(schema.name, schema.name);
-      this._schema = schema;
+      __privateAdd(this, _schema2);
+      __privateSet(this, _schema2, schema);
     }
     /**
      * The actual {@link Schema}.
@@ -12172,7 +12189,7 @@
      * @returns {Schema}
      */
     get schema() {
-      return this._schema;
+      return __privateGet(this, _schema2);
     }
     /**
      * Data required to get report.
@@ -12208,6 +12225,7 @@
       return `[EventJobSchema (code=${this.code})]`;
     }
   };
+  _schema2 = new WeakMap();
   var get = new EventJobSchema(
     SchemaBuilder.withName("get").withField("source", DataType.STRING).schema
   );
@@ -12258,32 +12276,40 @@
   };
 
   // lib/gateway/ReportGateway.js
-  var ReportGateway = class _ReportGateway extends Disposable {
+  var _started, _startReportEndpoint, _getReportAvailabilityEndpoint, _getReportEndpoint, _checkAuthenticationEndpoint, _getVersionEndpoint, _ReportGateway_instances, checkStart_fn, _ReportGateway_static, start_fn;
+  var _ReportGateway = class _ReportGateway extends Disposable {
     constructor(protocol, host, port, credentials) {
       super();
+      __privateAdd(this, _ReportGateway_instances);
+      __privateAdd(this, _started);
+      __privateAdd(this, _startReportEndpoint);
+      __privateAdd(this, _getReportAvailabilityEndpoint);
+      __privateAdd(this, _getReportEndpoint);
+      __privateAdd(this, _checkAuthenticationEndpoint);
+      __privateAdd(this, _getVersionEndpoint);
       argumentIsRequired(protocol, "protocol", String);
       argumentIsRequired(host, "host", String);
       argumentIsRequired(port, "port", Number);
       argumentIsRequired(credentials, "credentials", Object);
       argumentIsRequired(credentials.username, "credentials.username", String, "String");
       argumentIsRequired(credentials.password, "credentials.password", String, "String");
-      this._started = false;
+      __privateSet(this, _started, false);
       const protocolType = Enum.fromCode(ProtocolType, protocol.toUpperCase());
-      this._startReportEndpoint = EndpointBuilder.for("start-report", "start report").withVerb(VerbType.POST).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      __privateSet(this, _startReportEndpoint, EndpointBuilder.for("start-report", "start report").withVerb(VerbType.POST).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("reports", "reports");
-      }).withBody("filter and output").withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForReportStartDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
-      this._getReportAvailabilityEndpoint = EndpointBuilder.for("get-report-availability", "get report availability").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      }).withBody("filter and output").withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForReportStartDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
+      __privateSet(this, _getReportAvailabilityEndpoint, EndpointBuilder.for("get-report-availability", "get report availability").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("reports", "reports").withVariableParameter("source", "source", "source", false).withLiteralParameter("availability", "availability");
-      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForReportAvailabilityDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
-      this._getReportEndpoint = EndpointBuilder.for("get-report", "get report").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForReportAvailabilityDeserialization).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
+      __privateSet(this, _getReportEndpoint, EndpointBuilder.for("get-report", "get report").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("reports", "reports").withVariableParameter("source", "source", "source", false);
-      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForGetReport).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
-      this._checkAuthenticationEndpoint = EndpointBuilder.for("check-authentication", "get user authentication").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForGetReport).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
+      __privateSet(this, _checkAuthenticationEndpoint, EndpointBuilder.for("check-authentication", "get user authentication").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("service", "service").withLiteralParameter("authenticate", "authenticate");
-      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForCheckAuthentication).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
-      this._getVersionEndpoint = EndpointBuilder.for("get-service-version", "get service version").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
+      }).withBasicAuthentication(credentials.username, credentials.password).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForCheckAuthentication).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
+      __privateSet(this, _getVersionEndpoint, EndpointBuilder.for("get-service-version", "get service version").withVerb(VerbType.GET).withProtocol(protocolType).withHost(host).withPort(port).withPathBuilder((pb) => {
         pb.withLiteralParameter("service", "service").withLiteralParameter("version", "version");
-      }).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForGetVersion).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint;
+      }).withRequestInterceptor(RequestInterceptor.PLAIN_TEXT_RESPONSE).withResponseInterceptor(responseInterceptorForGetVersion).withErrorInterceptor(ErrorInterceptor.GENERAL).endpoint);
     }
     /**
      * Initializes the connection to the remote server and returns a promise
@@ -12294,7 +12320,7 @@
      * @returns {Promise<ReportGateway>}
      */
     async start() {
-      this._started = true;
+      __privateSet(this, _started, true);
       return this;
     }
     /**
@@ -12307,10 +12333,10 @@
      * @returns {Promise<Schema.ReportStatus>}
      */
     async startReport(filter2, output) {
-      checkStart.call(this);
+      __privateMethod(this, _ReportGateway_instances, checkStart_fn).call(this);
       argumentIsRequired(filter2, "filter", Object);
       argumentIsOptional(output, "output", Object);
-      return await Gateway.invoke(this._startReportEndpoint, EventJobSchema.START.schema.format({ filter: filter2, output }));
+      return await Gateway.invoke(__privateGet(this, _startReportEndpoint), EventJobSchema.START.schema.format({ filter: filter2, output }));
     }
     /**
      * Returns data regarding the status of a report (i.e. running, finished, etc).
@@ -12321,9 +12347,9 @@
      * @return {Promise<Schema.ReportStatus>}
      */
     async getReportAvailability(source) {
-      checkStart.call(this);
+      __privateMethod(this, _ReportGateway_instances, checkStart_fn).call(this);
       argumentIsRequired(source, "source", String);
-      return await Gateway.invoke(this._getReportAvailabilityEndpoint, { source });
+      return await Gateway.invoke(__privateGet(this, _getReportAvailabilityEndpoint), { source });
     }
     /**
      * Assuming the report has completed, gets a link which can be used to
@@ -12335,9 +12361,9 @@
      * @return {Promise<ReportDownloadLink>}
      */
     async getReport(source) {
-      checkStart.call(this);
+      __privateMethod(this, _ReportGateway_instances, checkStart_fn).call(this);
       argumentIsRequired(source, "source", String);
-      return await Gateway.invoke(this._getReportEndpoint, { source });
+      return await Gateway.invoke(__privateGet(this, _getReportEndpoint), { source });
     }
     /**
      * Authenticates the current user and returns information regarding the current
@@ -12348,8 +12374,8 @@
      * @return {Promise<AuthenticationMetadata>}
      */
     async checkAuthentication() {
-      checkStart.call(this);
-      return await Gateway.invoke(this._checkAuthenticationEndpoint, {});
+      __privateMethod(this, _ReportGateway_instances, checkStart_fn).call(this);
+      return await Gateway.invoke(__privateGet(this, _checkAuthenticationEndpoint), {});
     }
     /**
      * Returns metadata regarding the remote service.
@@ -12359,8 +12385,8 @@
      * @return {Promise<ServiceMetadata>}
      */
     async getVersion() {
-      checkStart.call(this);
-      return await Gateway.invoke(this._getVersionEndpoint, {});
+      __privateMethod(this, _ReportGateway_instances, checkStart_fn).call(this);
+      return await Gateway.invoke(__privateGet(this, _getVersionEndpoint), {});
     }
     /**
      * Creates and starts a new {@link ReportGateway} for an environment.
@@ -12391,7 +12417,8 @@
      * @returns {Promise<ReportGateway>}
      */
     static async forStaging(credentials) {
-      return await start2(new _ReportGateway("https", Configuration.stagingHost, 443, credentials));
+      var _a4;
+      return await __privateMethod(_a4 = _ReportGateway, _ReportGateway_static, start_fn).call(_a4, new _ReportGateway("https", Configuration.stagingHost, 443, credentials));
     }
     /**
      * Creates and starts a new {@link ReportGateway} for the production environment.
@@ -12403,12 +12430,35 @@
      * @returns {Promise<ReportGateway>}
      */
     static async forProduction(credentials) {
-      return await start2(new _ReportGateway("https", Configuration.productionHost, 443, credentials));
+      var _a4;
+      return await __privateMethod(_a4 = _ReportGateway, _ReportGateway_static, start_fn).call(_a4, new _ReportGateway("https", Configuration.productionHost, 443, credentials));
     }
     toString() {
       return "[ReportGateway]";
     }
   };
+  _started = new WeakMap();
+  _startReportEndpoint = new WeakMap();
+  _getReportAvailabilityEndpoint = new WeakMap();
+  _getReportEndpoint = new WeakMap();
+  _checkAuthenticationEndpoint = new WeakMap();
+  _getVersionEndpoint = new WeakMap();
+  _ReportGateway_instances = new WeakSet();
+  checkStart_fn = function() {
+    if (this.getIsDisposed()) {
+      throw new Error("Unable to use gateway, the gateway has been disposed.");
+    }
+    if (!__privateGet(this, _started)) {
+      throw new Error("Unable to use gateway, the gateway has not started.");
+    }
+  };
+  _ReportGateway_static = new WeakSet();
+  start_fn = async function(gateway) {
+    await gateway.start();
+    return gateway;
+  };
+  __privateAdd(_ReportGateway, _ReportGateway_static);
+  var ReportGateway = _ReportGateway;
   var responseInterceptorForReportStartDeserialization = ResponseInterceptor.fromDelegate((response) => {
     try {
       return JSON.parse(response.data, EventJobSchema.PROCESS.schema.getReviver());
@@ -12444,25 +12494,15 @@
       console.log("Error deserializing report service version", e);
     }
   });
-  async function start2(gateway) {
-    await gateway.start();
-    return gateway;
-  }
-  function checkStart() {
-    if (this.getIsDisposed()) {
-      throw new Error("Unable to use gateway, the gateway has been disposed.");
-    }
-    if (!this._started) {
-      throw new Error("Unable to use gateway, the gateway has not started.");
-    }
-  }
 
   // ../common-js/lib/data/serialization/EventSchema.js
+  var _schema3;
   var EventSchema = class extends Enum {
     constructor(schema) {
       argumentIsRequired(schema, "schema", Schema, "Schema");
       super(schema.name, schema.name);
-      this._schema = schema;
+      __privateAdd(this, _schema3);
+      __privateSet(this, _schema3, schema);
     }
     /**
      * The actual {@link Schema}.
@@ -12471,7 +12511,7 @@
      * @returns {Schema}
      */
     get schema() {
-      return this._schema;
+      return __privateGet(this, _schema3);
     }
     /**
      * A schema containing all data points for an event.
@@ -12498,6 +12538,7 @@
       return `[EventSchema (code=${this.code})]`;
     }
   };
+  _schema3 = new WeakMap();
   var complete2 = new EventSchema(
     SchemaBuilder.withName("complete").withField("customer", DataType.forEnum(CustomerType, "CustomerType")).withField("product", DataType.forEnum(ProductType, "ProductType")).withField("type", DataType.forEnum(EventType, "EventType")).withField("version", DataType.STRING, true).withField("timestamp", DataType.TIMESTAMP).withField("batch", DataType.STRING).withField("sequence", DataType.NUMBER).withField("context", DataType.ARRAY).schema
   );
