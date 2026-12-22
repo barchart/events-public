@@ -761,159 +761,6 @@
     }
   });
 
-  // ../../node_modules/@barchart/common-js/dist/cjs/lang/promise.js
-  var require_promise = __commonJS({
-    "../../node_modules/@barchart/common-js/dist/cjs/lang/promise.js"(exports, module) {
-      var __create = Object.create;
-      var __defProp2 = Object.defineProperty;
-      var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
-      var __getOwnPropNames2 = Object.getOwnPropertyNames;
-      var __getProtoOf = Object.getPrototypeOf;
-      var __hasOwnProp2 = Object.prototype.hasOwnProperty;
-      var __export2 = (target, all) => {
-        for (var name in all)
-          __defProp2(target, name, { get: all[name], enumerable: true });
-      };
-      var __copyProps2 = (to, from, except, desc) => {
-        if (from && typeof from === "object" || typeof from === "function") {
-          for (let key of __getOwnPropNames2(from))
-            if (!__hasOwnProp2.call(to, key) && key !== except)
-              __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
-        }
-        return to;
-      };
-      var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps2(
-        // If the importer is in node compatibility mode or this is not an ESM
-        // file that has been converted to a CommonJS file using a Babel-
-        // compatible transform (i.e. "__esModule" has not been set), then set
-        // "default" to the CommonJS "module.exports" for node compatibility.
-        isNodeMode || !mod || !mod.__esModule ? __defProp2(target, "default", { value: mod, enumerable: true }) : target,
-        mod
-      ));
-      var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
-      var promise_exports = {};
-      __export2(promise_exports, {
-        build: () => build,
-        first: () => first,
-        map: () => map,
-        pipeline: () => pipeline,
-        timeout: () => timeout
-      });
-      module.exports = __toCommonJS2(promise_exports);
-      var assert = __toESM(require_assert());
-      async function timeout(promise, milliseconds, description) {
-        assert.argumentIsRequired(promise, "promise", Promise, "Promise");
-        assert.argumentIsRequired(milliseconds, "milliseconds", Number);
-        assert.argumentIsOptional(description, "description", String);
-        if (!(milliseconds > 0)) {
-          throw 'Unable to configure promise timeout, the "milliseconds" argument must be positive';
-        }
-        let timeoutToken = null;
-        const timeoutPromise = build((resolveCallback, rejectCallback) => {
-          timeoutToken = setTimeout(() => {
-            rejectCallback(description || `Promise timed out after ${milliseconds} milliseconds`);
-          }, milliseconds);
-        });
-        const userPromise = (async () => {
-          try {
-            const result = await promise;
-            if (timeoutToken !== null) {
-              clearTimeout(timeoutToken);
-            }
-            return result;
-          } catch (e) {
-            if (timeoutToken !== null) {
-              clearTimeout(timeoutToken);
-            }
-            throw e;
-          }
-        })();
-        return Promise.race([userPromise, timeoutPromise]);
-      }
-      async function map(items, mapper, concurrency) {
-        assert.argumentIsArray(items, "items");
-        assert.argumentIsRequired(mapper, "mapper", Function);
-        assert.argumentIsOptional(concurrency, "concurrency", Number);
-        const c = Math.max(0, concurrency || 0);
-        let mapPromise;
-        if (c === 0 || items.length === 0) {
-          mapPromise = Promise.all(items.map((item) => mapper(item)));
-        } else {
-          const total = items.length;
-          let active = 0;
-          let complete = 0;
-          let failure = false;
-          const results = Array.of(total);
-          const executors = items.map((item, index) => {
-            return async () => {
-              const result = await mapper(item);
-              results[index] = result;
-            };
-          });
-          mapPromise = build((resolveCallback, rejectCallback) => {
-            const execute = () => {
-              if (!(executors.length > 0 && c > active && !failure)) {
-                return;
-              }
-              active = active + 1;
-              const executor = executors.shift();
-              (async () => {
-                try {
-                  await executor();
-                  if (failure) {
-                    return;
-                  }
-                  active = active - 1;
-                  complete = complete + 1;
-                  if (complete < total) {
-                    execute();
-                  } else {
-                    resolveCallback(results);
-                  }
-                } catch (error) {
-                  failure = true;
-                  rejectCallback(error);
-                }
-              })();
-              execute();
-            };
-            execute();
-          });
-        }
-        return mapPromise;
-      }
-      async function pipeline(functions, input) {
-        assert.argumentIsArray(functions, "functions", Function);
-        let result = input;
-        for (let i = 0; i < functions.length; i++) {
-          result = await functions[i](result);
-        }
-        return result;
-      }
-      async function first(executors) {
-        assert.argumentIsArray(executors, "executors", Function);
-        let result = null;
-        for (let i = 0; i < executors.length && result === null; i++) {
-          try {
-            result = await executors[i]();
-          } catch (e) {
-            result = null;
-          }
-        }
-        return result;
-      }
-      async function build(executor) {
-        return new Promise((resolve, reject) => {
-          try {
-            executor(resolve, reject);
-          } catch (e) {
-            reject(e);
-          }
-        });
-      }
-    }
-  });
-
   // ../../node_modules/@barchart/common-js/dist/cjs/lang/Disposable.js
   var require_Disposable = __commonJS({
     "../../node_modules/@barchart/common-js/dist/cjs/lang/Disposable.js"(exports, module) {
@@ -1109,7 +956,6 @@
       var assert = __toESM(require_assert());
       var is = __toESM(require_is());
       var object = __toESM(require_object());
-      var promise = __toESM(require_promise());
       var import_Disposable = __toESM(require_Disposable());
       var _timeoutBindings, _intervalBindings;
       var _Scheduler = class _Scheduler extends import_Disposable.default {
@@ -1131,32 +977,40 @@
          * @returns {Promise}
          */
         async schedule(actionToSchedule, millisecondDelay, actionDescription) {
-          assert.argumentIsRequired(actionToSchedule, "actionToSchedule", Function);
-          assert.argumentIsRequired(millisecondDelay, "millisecondDelay", Number);
-          assert.argumentIsOptional(actionDescription, "actionDescription", String);
-          if (this.disposed) {
-            throw new Error("The Scheduler has been disposed.");
-          }
-          let token;
-          const schedulePromise = promise.build((resolveCallback, rejectCallback) => {
-            const wrappedAction = () => {
-              const disposable = __privateGet(this, _timeoutBindings)[token];
+          return new Promise((resolve, reject) => {
+            assert.argumentIsRequired(actionToSchedule, "actionToSchedule", Function);
+            assert.argumentIsRequired(millisecondDelay, "millisecondDelay", Number);
+            assert.argumentIsOptional(actionDescription, "actionDescription", String);
+            if (this.disposed) {
+              reject(new Error("The Scheduler has been disposed."));
+              return;
+            }
+            let timeoutToken;
+            let timeoutComplete = false;
+            const timeoutAction = () => {
+              if (this.disposed) {
+                return;
+              }
+              timeoutComplete = true;
+              const disposable = __privateGet(this, _timeoutBindings)[timeoutToken];
               if (disposable) {
                 disposable.dispose();
               }
               try {
-                resolveCallback(actionToSchedule());
+                resolve(actionToSchedule());
               } catch (e) {
-                rejectCallback(e);
+                reject(e);
               }
             };
-            token = setTimeout(wrappedAction, millisecondDelay);
-            __privateGet(this, _timeoutBindings)[token] = import_Disposable.default.fromAction(() => {
-              clearTimeout(token);
-              delete __privateGet(this, _timeoutBindings)[token];
+            timeoutToken = setTimeout(timeoutAction, millisecondDelay);
+            __privateGet(this, _timeoutBindings)[timeoutToken] = import_Disposable.default.fromAction(() => {
+              clearTimeout(timeoutToken);
+              if (!timeoutComplete) {
+                reject(new Error(`Failed to complete [ ${actionDescription || "unnamed action"} ], the scheduler was disposed before the timer elapsed.`));
+              }
+              delete __privateGet(this, _timeoutBindings)[timeoutToken];
             });
           });
-          return schedulePromise;
         }
         /**
          * @public
@@ -1190,12 +1044,12 @@
          *
          * @public
          * @async
-         * @param {Function} actionToBackoff - The action to attempt. If it fails -- because an error is thrown, a promise is rejected, or the function returns a falsey value -- the action will be invoked again.
+         * @param {Function} actionToBackoff - The action to attempt. If it fails -- because an error is thrown, a promise is rejected, or the result matches the failureValue (if provided) -- the action will be invoked again.
          * @param {number=} millisecondDelay - The amount of time to wait to execute the action. Subsequent failures are multiply this value by 2 ^ [number of failures]. So, a 1000 millisecond backoff would schedule attempts using the following delays: 0, 1000, 2000, 4000, 8000, etc. If not specified, the first attempt will execute immediately, then a value of 1000 will be used.
          * @param {string=} actionDescription - Description of the action to attempt, used for logging purposes.
-         * @param {number=} maximumAttempts - The number of attempts to before giving up.
+         * @param {number=} maximumAttempts - The number of attempts before giving up. If not provided (or not a positive number), the action will be retried indefinitely.
          * @param {Function=} failureCallback - If provided, will be invoked if a function is considered to be failing.
-         * @param {object=} failureValue - If provided, will consider the result to have failed, if this value is returned (a deep equality check is used). If not provided, an undefined value will trigger a retry.
+         * @param {object=} failureValue - If provided, will consider the result to have failed, if this value is returned (a deep equality check is used). If not provided, any result is considered successful.
          * @param {number=} maximumDelay - The maximum delay that can be used for the backoff. If not provided, the delay will continue to double until the maximum number of attempts is reached.
          * @returns {Promise}
          */
@@ -1239,20 +1093,27 @@
           };
           let attempts = 0;
           const processActionRecursive = async () => {
+            let result;
             try {
-              const result = await processAction(attempts++);
-              return result;
+              result = await processAction(attempts++);
             } catch (e) {
-              if (maximumAttempts > 0 && attempts === maximumAttempts) {
-                const message = `Maximum failures reached for ${actionDescription || "unnamed action"}`;
-                if (is.object(e)) {
-                  e.backoff = message;
-                  throw e;
-                }
-                throw message;
+              let message = null;
+              if (this.disposed) {
+                message = `Stopping attempts for [ ${actionDescription || "unnamed action"} ] due to scheduler disposal`;
               }
-              return processActionRecursive();
+              if (maximumAttempts > 0 && attempts === maximumAttempts) {
+                message = `Maximum failures reached for [ ${actionDescription || "unnamed action"} ]`;
+              }
+              if (message === null) {
+                return processActionRecursive();
+              }
+              if (is.object(e)) {
+                e.backoff = message;
+                throw e;
+              }
+              throw message;
             }
+            return result;
           };
           return processActionRecursive();
         }
@@ -3696,7 +3557,9 @@
       }
       function formatField(target, field, data) {
         if (attributes.has(data, field.name)) {
-          attributes.write(target, field.name, field.dataType.convert(attributes.read(data, field.name)));
+          const value = attributes.read(data, field.name);
+          const formatted = field.array && is.array(value) ? value.map((item) => field.dataType.convert(item)) : field.dataType.convert(value);
+          attributes.write(target, field.name, formatted);
         }
       }
       function getCandidateIsInvalid(candidate) {
@@ -6326,6 +6189,7 @@
       AxiosHeaders.accessor([
         "Content-Type",
         "Content-Length",
+        "Content-Encoding",
         "Accept",
         "Accept-Encoding",
         "User-Agent",
@@ -6781,8 +6645,10 @@
           const handler = {
             fulfilled,
             rejected,
-            synchronous: options ? options.synchronous : false,
-            runWhen: options ? options.runWhen : null
+            // Options from a class or template object are read as usual; a value
+            // only inherited from Object.prototype is ignored.
+            synchronous: options && utils$1.hasOwnInPrototypeChain(options, "synchronous") ? options.synchronous : false,
+            runWhen: options && utils$1.hasOwnInPrototypeChain(options, "runWhen") ? options.runWhen : null
           };
           const internals = this[$internals];
           if (this.handlers == null) {
@@ -7377,6 +7243,9 @@
         let end = baseURL.length;
         while (end > 0 && baseURL.charCodeAt(end - 1) === 47) {
           end--;
+        }
+        if (end === 0) {
+          return "/" + relativeURL.replace(/^[/\\\t\n\r]+/, "");
         }
         return baseURL.slice(0, end) + "/" + relativeURL.replace(/^\/+/, "");
       }
@@ -8085,6 +7954,8 @@
                 }
                 controller.enqueue(new Uint8Array(value));
               } catch (err) {
+                iterator2.return().catch(() => {
+                });
                 _onFinish(err);
                 throw err;
               }
@@ -8298,7 +8169,7 @@
           /; *base64[\t\n\f\r ]*$/i
         );
       }
-      var VERSION = "1.21.1";
+      var VERSION = "1.22.0";
       var DEFAULT_CHUNK_SIZE = 64 * 1024;
       var DEFAULT_REQUEST_OPTIONS = {
         cache: "default",
@@ -8331,6 +8202,29 @@
           return !!fn(...args);
         } catch (e) {
           return false;
+        }
+      };
+      var ignoreRejection = (result) => {
+        try {
+          if (result !== null && (typeof result === "object" || typeof result === "function")) {
+            const then = result.then;
+            if (isFunction(then)) {
+              then.call(result, void 0, utils$1.noop);
+            }
+          }
+        } catch (e) {
+        }
+      };
+      var cancelProbeBody = (body) => {
+        if (body == null) {
+          return;
+        }
+        try {
+          const cancel = body.cancel;
+          if (isFunction(cancel)) {
+            ignoreRejection(cancel.call(body));
+          }
+        } catch (e) {
         }
       };
       var maybeWithAuthCredentials = (url) => {
@@ -8377,11 +8271,18 @@
           });
           const hasContentType = request.headers.has("Content-Type");
           if (request.body != null) {
-            request.body.cancel();
+            ignoreRejection(request.body.cancel());
           }
           return duplexAccessed && !hasContentType;
         });
-        const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => utils$1.isReadableStream(new Response("").body));
+        const supportsResponseStream = isResponseSupported && isReadableStreamSupported && test(() => {
+          const probeBody = new Response("").body;
+          try {
+            return utils$1.isReadableStream(probeBody);
+          } finally {
+            cancelProbeBody(probeBody);
+          }
+        });
         const requestDefaults = Object.assign(/* @__PURE__ */ Object.create(null), DEFAULT_REQUEST_OPTIONS);
         if (isRequestSupported && !test(() => new Request(platform.origin, requestDefaults))) {
           delete requestDefaults.cache;
@@ -8763,6 +8664,13 @@
         };
       };
       var seedCache = /* @__PURE__ */ new Map();
+      var createdAdapters = /* @__PURE__ */ new WeakSet();
+      var createAdapter = (env) => {
+        const adapter = factory(env);
+        adapter && createdAdapters.add(adapter);
+        return adapter;
+      };
+      var isFetchAdapter = (adapter) => createdAdapters.has(adapter);
       var getFetch = (config) => {
         const env = /* @__PURE__ */ Object.create(null);
         const configuredEnv = config && utils$1.hasOwnProp(config, "env") && config.env;
@@ -8777,7 +8685,7 @@
         while (i--) {
           seed = seeds[i];
           target = map.get(seed);
-          target === void 0 && map.set(seed, target = i ? /* @__PURE__ */ new Map() : factory(env));
+          target === void 0 && map.set(seed, target = i ? /* @__PURE__ */ new Map() : createAdapter(env));
           map = target;
         }
         return target;
@@ -8834,6 +8742,9 @@
         }
         return adapter;
       }
+      function isBuiltinAdapter(adapter) {
+        return !!adapter && (adapter === knownAdapters.xhr || adapter === knownAdapters.http || isFetchAdapter(adapter));
+      }
       var adapters = {
         /**
          * Resolve an adapter from a list of adapter names or functions.
@@ -8841,11 +8752,38 @@
          */
         getAdapter,
         /**
+         * Check whether a resolved adapter is a built-in one.
+         * @type {Function}
+         */
+        isBuiltinAdapter,
+        /**
          * Exposes all known adapters
          * @type {Object<string, Function|Object>}
          */
         adapters: knownAdapters
       };
+      function assertValidRequestUrl(config, resolveAdapter) {
+        const url = utils$1.getSafeProp(config, "url");
+        if (url !== null && url !== void 0) {
+          return;
+        }
+        if (utils$1.getSafeProp(config, "baseURL")) {
+          return;
+        }
+        const adapter = resolveAdapter();
+        const httpAdapter2 = adapters.adapters.http;
+        if (httpAdapter2 && adapter === httpAdapter2 && utils$1.getSafeProp(config, "socketPath")) {
+          return;
+        }
+        if (!adapters.isBuiltinAdapter(adapter)) {
+          return;
+        }
+        throw new AxiosError(
+          `Invalid URL: url cannot be ${url === null ? "null" : "undefined"} when baseURL is not set`,
+          AxiosError.ERR_INVALID_URL,
+          config
+        );
+      }
       function throwIfCancellationRequested(config) {
         if (config.cancelToken) {
           config.cancelToken.throwIfRequested();
@@ -8869,6 +8807,7 @@
           config.headers.setContentType("application/x-www-form-urlencoded", false);
         }
         const adapter = adapters.getAdapter(config.adapter || defaults.adapter, config);
+        assertValidRequestUrl(config, () => adapter);
         const now = resolveClock();
         const start = now();
         return adapter(config).then(
@@ -9184,6 +9123,10 @@
         }
         getUri(config) {
           config = mergeConfig(this.defaults, config);
+          assertValidRequestUrl(
+            config,
+            () => adapters.getAdapter(config.adapter || defaults.adapter, config)
+          );
           const fullPath = buildFullPath(config.baseURL, config.url, config.allowAbsoluteUrls, config);
           return buildURL(fullPath, config.params, config.paramsSerializer);
         }
@@ -9441,6 +9384,159 @@
     }
   });
 
+  // ../../node_modules/@barchart/common-js/dist/cjs/lang/promise.js
+  var require_promise = __commonJS({
+    "../../node_modules/@barchart/common-js/dist/cjs/lang/promise.js"(exports, module) {
+      var __create = Object.create;
+      var __defProp2 = Object.defineProperty;
+      var __getOwnPropDesc2 = Object.getOwnPropertyDescriptor;
+      var __getOwnPropNames2 = Object.getOwnPropertyNames;
+      var __getProtoOf = Object.getPrototypeOf;
+      var __hasOwnProp2 = Object.prototype.hasOwnProperty;
+      var __export2 = (target, all) => {
+        for (var name in all)
+          __defProp2(target, name, { get: all[name], enumerable: true });
+      };
+      var __copyProps2 = (to, from, except, desc) => {
+        if (from && typeof from === "object" || typeof from === "function") {
+          for (let key of __getOwnPropNames2(from))
+            if (!__hasOwnProp2.call(to, key) && key !== except)
+              __defProp2(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc2(from, key)) || desc.enumerable });
+        }
+        return to;
+      };
+      var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps2(
+        // If the importer is in node compatibility mode or this is not an ESM
+        // file that has been converted to a CommonJS file using a Babel-
+        // compatible transform (i.e. "__esModule" has not been set), then set
+        // "default" to the CommonJS "module.exports" for node compatibility.
+        isNodeMode || !mod || !mod.__esModule ? __defProp2(target, "default", { value: mod, enumerable: true }) : target,
+        mod
+      ));
+      var __toCommonJS2 = (mod) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod);
+      var promise_exports = {};
+      __export2(promise_exports, {
+        build: () => build,
+        first: () => first,
+        map: () => map,
+        pipeline: () => pipeline,
+        timeout: () => timeout
+      });
+      module.exports = __toCommonJS2(promise_exports);
+      var assert = __toESM(require_assert());
+      async function timeout(promise, milliseconds, description) {
+        assert.argumentIsRequired(promise, "promise", Promise, "Promise");
+        assert.argumentIsRequired(milliseconds, "milliseconds", Number);
+        assert.argumentIsOptional(description, "description", String);
+        if (!(milliseconds > 0)) {
+          throw 'Unable to configure promise timeout, the "milliseconds" argument must be positive';
+        }
+        let timeoutToken = null;
+        const timeoutPromise = build((resolveCallback, rejectCallback) => {
+          timeoutToken = setTimeout(() => {
+            rejectCallback(description || `Promise timed out after ${milliseconds} milliseconds`);
+          }, milliseconds);
+        });
+        const userPromise = (async () => {
+          try {
+            const result = await promise;
+            if (timeoutToken !== null) {
+              clearTimeout(timeoutToken);
+            }
+            return result;
+          } catch (e) {
+            if (timeoutToken !== null) {
+              clearTimeout(timeoutToken);
+            }
+            throw e;
+          }
+        })();
+        return Promise.race([userPromise, timeoutPromise]);
+      }
+      async function map(items, mapper, concurrency) {
+        assert.argumentIsArray(items, "items");
+        assert.argumentIsRequired(mapper, "mapper", Function);
+        assert.argumentIsOptional(concurrency, "concurrency", Number);
+        const c = Math.max(0, concurrency || 0);
+        let mapPromise;
+        if (c === 0 || items.length === 0) {
+          mapPromise = Promise.all(items.map((item) => mapper(item)));
+        } else {
+          const total = items.length;
+          let active = 0;
+          let complete = 0;
+          let failure = false;
+          const results = new Array(total);
+          const executors = items.map((item, index) => {
+            return async () => {
+              const result = await mapper(item);
+              results[index] = result;
+            };
+          });
+          mapPromise = build((resolveCallback, rejectCallback) => {
+            const execute = () => {
+              if (!(executors.length > 0 && c > active && !failure)) {
+                return;
+              }
+              active = active + 1;
+              const executor = executors.shift();
+              (async () => {
+                try {
+                  await executor();
+                  if (failure) {
+                    return;
+                  }
+                  active = active - 1;
+                  complete = complete + 1;
+                  if (complete < total) {
+                    execute();
+                  } else {
+                    resolveCallback(results);
+                  }
+                } catch (error) {
+                  failure = true;
+                  rejectCallback(error);
+                }
+              })();
+              execute();
+            };
+            execute();
+          });
+        }
+        return mapPromise;
+      }
+      async function pipeline(functions, input) {
+        assert.argumentIsArray(functions, "functions", Function);
+        let result = await input;
+        for (let i = 0; i < functions.length; i++) {
+          result = await functions[i](result);
+        }
+        return result;
+      }
+      async function first(executors) {
+        assert.argumentIsArray(executors, "executors", Function);
+        let result = null;
+        for (let i = 0; i < executors.length && result === null; i++) {
+          try {
+            result = await executors[i]();
+          } catch (e) {
+            result = null;
+          }
+        }
+        return result;
+      }
+      async function build(executor) {
+        return new Promise((resolve, reject) => {
+          try {
+            executor(resolve, reject);
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+    }
+  });
+
   // ../../node_modules/@barchart/common-js/dist/cjs/api/http/Gateway.js
   var require_Gateway = __commonJS({
     "../../node_modules/@barchart/common-js/dist/cjs/api/http/Gateway.js"(exports, module) {
@@ -9567,9 +9663,7 @@
               accumulator[parameter.key] = value;
               return accumulator;
             }), {});
-            if (headers.length !== 0) {
-              options.headers = headers;
-            }
+            options.headers = headers;
           }
           if (queryParameters.length !== 0) {
             const query = await promise.pipeline(queryValues.map((value, i) => (accumulator) => {
@@ -9577,9 +9671,7 @@
               accumulator[parameter.key] = value;
               return accumulator;
             }), {});
-            if (query.length !== 0) {
-              options.params = query;
-            }
+            options.params = query;
           }
           if (bodyParameters.length !== 0) {
             const body = await promise.pipeline(bodyValues.map((value, i) => (accumulator) => {
@@ -9603,12 +9695,12 @@
           try {
             const response = await import_axios.default.request(request);
             if (endpoint.responseInterceptor) {
-              return endpoint.responseInterceptor.process(response, endpoint);
+              return await endpoint.responseInterceptor.process(response, endpoint);
             }
             return response;
           } catch (error) {
             if (endpoint.errorInterceptor) {
-              return endpoint.errorInterceptor.process(error, endpoint);
+              return await endpoint.errorInterceptor.process(error, endpoint);
             }
             throw error;
           }
@@ -13374,14 +13466,13 @@
       var import_Component = __toESM(require_Component());
       var import_DataType = __toESM(require_DataType());
       var import_Field = __toESM(require_Field());
-      var _component, _name;
+      var _component;
       var ComponentBuilder = class {
         /**
          * @param {string} name - The name of the schema
          */
         constructor(name) {
           __privateAdd(this, _component);
-          __privateAdd(this, _name);
           __privateSet(this, _component, new import_Component.default(name));
         }
         /**
@@ -13427,11 +13518,10 @@
          * @returns {string}
          */
         toString() {
-          return `[ComponentBuilder (name=${__privateGet(this, _name)})]`;
+          return `[ComponentBuilder (name=${__privateGet(this, _component).name})]`;
         }
       };
       _component = new WeakMap();
-      _name = new WeakMap();
       {
         const cjsExports = module.exports;
         const cjsDefaultExport = cjsExports && cjsExports.__esModule ? cjsExports.default : cjsExports;
@@ -15332,7 +15422,7 @@
         const cmdtyViewPanelAdded = new EventType("CMDTYVIEW-PANEL-ADDED", "Panel Added", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "origin", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
         const cmdtyViewPanelRemoved = new EventType("CMDTYVIEW-PANEL-REMOVED", "Panel Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional] });
         const cmdtyViewOrderTicketOpened = new EventType("CMDTYVIEW-ORDER-TICKET-OPENED", "Order Ticket Opened", ProductType.CMDTYVIEW, ["userId", "sessionId", "source", "accountType"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
-        const cmdtyViewOrderSubmitted = new EventType("CMDTYVIEW-ORDER-SUBMITTED", "Order Submitted", ProductType.CMDTYVIEW, ["userId", "sessionId", "accountType", "side", "orderType", "timeInForce"]);
+        const cmdtyViewOrderSubmitted = new EventType("CMDTYVIEW-ORDER-SUBMITTED", "Order Submitted", ProductType.CMDTYVIEW, ["userId", "sessionId", "accountType", "side", "orderType", "timeInForce", "isAccepted"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, null, transformers.stringOptional] });
         const cmdtyViewOrderCancelClicked = new EventType("CMDTYVIEW-ORDER-CANCEL-CLICKED", "Cancel Order Clicked", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType"]);
         const cmdtyViewOrderModifyClicked = new EventType("CMDTYVIEW-ORDER-MODIFY-CLICKED", "Modify Order Clicked", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType"]);
         const cmdtyViewOrderParkStateChanged = new EventType("CMDTYVIEW-ORDER-PARK-STATE-CHANGED", "Order Park State Changed", ProductType.CMDTYVIEW, ["userId", "sessionId", "orderId", "accountType", "action"]);
@@ -15888,7 +15978,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.3.0"
+          version: "6.4.0"
         };
       })();
     }
@@ -16050,5 +16140,5 @@
 /*! Bundled license information:
 
 axios/dist/browser/axios.cjs:
-  (*! Axios v1.21.1 Copyright (c) 2026 Matt Zabriskie and contributors *)
+  (*! Axios v1.22.0 Copyright (c) 2026 Matt Zabriskie and contributors *)
 */
