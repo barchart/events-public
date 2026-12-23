@@ -330,6 +330,10 @@ module.exports = (() => {
 			return cmdtyViewWorkspaceSnapshot;
 		}
 
+		static get CMDTYVIEW_GALLERY_WORKSPACE_ADDED() {
+			return cmdtyViewGalleryWorkspaceAdded;
+		}
+
 		static get CMDTYVIEW_PANEL_ADDED() {
 			return cmdtyViewPanelAdded;
 		}
@@ -1124,6 +1128,7 @@ module.exports = (() => {
 	const cmdtyViewWorkspaceRemoved = new EventType('CMDTYVIEW-WORKSPACE-REMOVED', 'Workspace Removed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title']);
 	const cmdtyViewWorkspaceActivated = new EventType('CMDTYVIEW-WORKSPACE-ACTIVATED', 'Workspace Activated', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'panels', 'symbolCount'], {[CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional]});
 	const cmdtyViewWorkspaceSnapshot = new EventType('CMDTYVIEW-WORKSPACE-SNAPSHOT', 'Workspace Snapshot at Login', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title', 'active', 'panels', 'symbolCount']);
+	const cmdtyViewGalleryWorkspaceAdded = new EventType('CMDTYVIEW-GALLERY-WORKSPACE-ADDED', 'Workspace Added from Gallery', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'workspaceId', 'title']);
 
 	const cmdtyViewPanelAdded = new EventType('CMDTYVIEW-PANEL-ADDED', 'Panel Added', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title', 'origin', 'workspaceId'], {[CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional]});
 	const cmdtyViewPanelRemoved = new EventType('CMDTYVIEW-PANEL-REMOVED', 'Panel Removed', ProductType.CMDTYVIEW, ['userId', 'sessionId', 'panelId', 'title', 'workspaceId'], {[CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional]}, {[CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional]});
