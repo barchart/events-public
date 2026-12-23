@@ -14,9 +14,9 @@
     tslib "^2.6.2"
 
 "@aws-sdk/client-s3@^3.1093.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/client-s3/-/client-s3-3.1195.0.tgz#c832675b3c90c4bcdd24e9760fba107999e8595e"
-  integrity sha512-Cz6IplxhQ3lwQfekNG/bHwugdMbVk29+GtSbPCFTGPVi18vMtnOFOmwxNjmo+d1HnKBnM5oVW7SyNFoa4B1c3A==
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/client-s3/-/client-s3-3.1196.0.tgz#b181f85680189fb029debd858b5c60833d4a0c5a"
+  integrity sha512-IeUUVp6eCWlPe14ZZlXlPYAvJC83VJxpFflzdJBqWHkQJ/p7WAfqpY31c8xA2onPlg//xNS/FnkvtEeAG/3rhA==
   dependencies:
     "@aws-sdk/checksums" "^3.1003.0"
     "@aws-sdk/core" "^3.982.2"
@@ -166,9 +166,9 @@
     tslib "^2.6.2"
 
 "@aws-sdk/credential-providers@^3.1093.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-providers/-/credential-providers-3.1195.0.tgz#0209d3737b3045ba0345142c1b9f350cffdc2525"
-  integrity sha512-fi8g/728YqG0zWWewHrddB6Dl+ksEnzrH1dJZBD0zkD5cnCRbJ5gni0DhDrSxCs7/OiTFvB/EfKvMQf7xp9LVw==
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/credential-providers/-/credential-providers-3.1196.0.tgz#ca6833afd2d58be9ec0b6a759b52206ac5b9c488"
+  integrity sha512-DtO0UveRflnakHdCdmENXVtklLOJ4mIeh4JVoIAc30r9hknVdyiyBNPnERzdTQPIRRL/4CYr/OXPzYDKFTbDLQ==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/credential-provider-cognito-identity" "^3.973.2"
@@ -224,9 +224,9 @@
     tslib "^2.6.2"
 
 "@aws-sdk/token-providers@^3.1193.0":
-  version "3.1195.0"
-  resolved "https://registry.yarnpkg.com/@aws-sdk/token-providers/-/token-providers-3.1195.0.tgz#bed8290664c3080ee5f82fa56772a71932a9a5e2"
-  integrity sha512-pnz9m6Q8Z14ebwEONxa1mbHt/uaYEYlg5Rqp7/LubdGjqsSrGql6y5TNTDNlCnee4eJfcEIPhWI6bQq6XwXZ3g==
+  version "3.1196.0"
+  resolved "https://registry.yarnpkg.com/@aws-sdk/token-providers/-/token-providers-3.1196.0.tgz#9d7c2cc7ea504db4740307dd8021fc65bf3d6ca4"
+  integrity sha512-Bywq3pfLSua+iSWROLZ4Xc4ZoMyNAg5xmWrjhRU/M3FG9/MQCys8+p11u8yd0r2GL6w0uysTTvSjBrbpfsOtVg==
   dependencies:
     "@aws-sdk/core" "^3.982.2"
     "@aws-sdk/nested-clients" "^3.998.10"
@@ -1183,9 +1183,9 @@ asynckit@^0.4.0:
   integrity sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q==
 
 axios@^1.18.1, axios@^1.8.3:
-  version "1.22.0"
-  resolved "https://registry.yarnpkg.com/axios/-/axios-1.22.0.tgz#eeeb6dac0acfb33ad66680b68ab443f7a9b47f47"
-  integrity sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==
+  version "1.23.0"
+  resolved "https://registry.yarnpkg.com/axios/-/axios-1.23.0.tgz#7050cdbeb0e85d68621cb315f5a7eda988df9c0b"
+  integrity sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==
   dependencies:
     follow-redirects "^1.16.2"
     form-data "^4.0.6"
