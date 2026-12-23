@@ -4761,14 +4761,21 @@
           if (!source || isBuffer(source)) {
             continue;
           }
-          forEach(source, assignValue);
-          if (typeof source !== "object" || isArray(source) || !Object.getOwnPropertySymbols) {
+          if (typeof source !== "object" || isArray(source)) {
+            forEach(source, assignValue);
+            continue;
+          }
+          const keys = Object.keys(source);
+          for (let j = 0, len = keys.length; j < len; j++) {
+            assignValue(source[keys[j]], keys[j]);
+          }
+          if (!Object.getOwnPropertySymbols) {
             continue;
           }
           const symbols = Object.getOwnPropertySymbols(source);
           for (let j = 0; j < symbols.length; j++) {
             const symbol = symbols[j];
-            if (propertyIsEnumerable.call(source, symbol)) {
+            if (propertyIsEnumerable$1.call(source, symbol)) {
               assignValue(source[symbol], symbol);
             }
           }
@@ -4910,7 +4917,7 @@
           return p1.toUpperCase() + p2;
         });
       };
-      var { propertyIsEnumerable } = Object.prototype;
+      var { propertyIsEnumerable: propertyIsEnumerable$1 } = Object.prototype;
       var isRegExp = kindOfTest("RegExp");
       var reduceDescriptors = (obj, reducer) => {
         const descriptors = Object.getOwnPropertyDescriptors(obj);
@@ -4960,8 +4967,9 @@
       function isSpecCompliantForm(thing) {
         return !!(thing && isFunction$1(thing.append) && thing[toStringTag] === "FormData" && thing[iterator]);
       }
-      var toJSONObject = (obj) => {
+      var toJSONObject = (obj, replacer) => {
         const visited = /* @__PURE__ */ new WeakSet();
+        const replace = isFunction$1(replacer) ? replacer : null;
         const visit = (source) => {
           if (isObject(source)) {
             if (visited.has(source)) {
@@ -4976,13 +4984,13 @@
               if (isSet(source)) {
                 target = [];
                 for (const value of source) {
-                  const reducedValue = visit(value);
+                  const reducedValue = visit(replace ? replace(value, void 0) : value);
                   !isUndefined(reducedValue) && target.push(reducedValue);
                 }
               } else {
                 target = isArray(source) ? [] : {};
                 forEach(source, (value, key) => {
-                  const reducedValue = visit(value);
+                  const reducedValue = visit(replace ? replace(value, key) : value);
                   !isUndefined(reducedValue) && (target[key] = reducedValue);
                 });
               }
@@ -5499,20 +5507,89 @@
       });
       utils$1.freezeMethods(AxiosHeaders);
       var REDACTED = "[REDACTED ****]";
+      var AGENT_KEYS = ["httpAgent", "httpsAgent"];
+      var MAX_AGENT_LABEL_LENGTH = 100;
       function hasOwnOrPrototypeToJSON(source) {
         if (utils$1.hasOwnProp(source, "toJSON")) {
           return true;
         }
+        const seen = /* @__PURE__ */ new Set([source]);
         let prototype2 = Object.getPrototypeOf(source);
-        while (prototype2 && prototype2 !== Object.prototype) {
+        while (prototype2 && prototype2 !== Object.prototype && prototype2 !== Array.prototype && !seen.has(prototype2)) {
           if (utils$1.hasOwnProp(prototype2, "toJSON")) {
             return true;
           }
+          seen.add(prototype2);
           prototype2 = Object.getPrototypeOf(prototype2);
         }
         return false;
       }
-      function redactConfig(config, redactKeys) {
+      function isAgentLike(value) {
+        if (!utils$1.isObject(value)) {
+          return false;
+        }
+        try {
+          return !(utils$1.isPlainObject(value) || utils$1.isArray(value) || hasOwnOrPrototypeToJSON(value) || utils$1.isDate(value) || utils$1.isRegExp(value) || utils$1.isURLSearchParams(value));
+        } catch (e) {
+          return true;
+        }
+      }
+      function readDataProperty(source, key, inherited) {
+        const seen = /* @__PURE__ */ new Set();
+        let target = source;
+        while (target && !seen.has(target)) {
+          seen.add(target);
+          const descriptor = Object.getOwnPropertyDescriptor(target, key);
+          if (descriptor) {
+            return "value" in descriptor ? descriptor.value : void 0;
+          }
+          if (!inherited) {
+            return void 0;
+          }
+          target = Object.getPrototypeOf(target);
+        }
+        return void 0;
+      }
+      function hasAgentShape(value) {
+        try {
+          return utils$1.isObject(readDataProperty(value, "sockets")) && utils$1.isObject(readDataProperty(value, "freeSockets")) && utils$1.isObject(readDataProperty(value, "requests")) && utils$1.isFunction(readDataProperty(value, "addRequest", true)) && !utils$1.isPlainObject(value) && !hasOwnOrPrototypeToJSON(value);
+        } catch (e) {
+          return false;
+        }
+      }
+      function agentLabel(value) {
+        let name;
+        try {
+          const ctor = value.constructor;
+          name = ctor && ctor.name;
+        } catch (e) {
+        }
+        const isUsableName = typeof name === "string" && name.length > 0 && name.length <= MAX_AGENT_LABEL_LENGTH;
+        return `[${isUsableName ? name : "Agent"}]`;
+      }
+      function createAgentReplacer(config) {
+        const knownAgents = /* @__PURE__ */ new Set();
+        if (utils$1.isObject(config)) {
+          for (const key of AGENT_KEYS) {
+            let descriptor;
+            try {
+              descriptor = Object.getOwnPropertyDescriptor(config, key);
+            } catch (e) {
+              continue;
+            }
+            if (descriptor && "value" in descriptor && isAgentLike(descriptor.value)) {
+              knownAgents.add(descriptor.value);
+            }
+          }
+        }
+        return (value, key) => {
+          if (utils$1.isObject(value) && (knownAgents.has(value) || AGENT_KEYS.includes(key) && isAgentLike(value) || hasAgentShape(value))) {
+            return agentLabel(value);
+          }
+          return value;
+        };
+      }
+      function redactConfig(config, redactKeys, replaceAgent) {
         const lowerKeys = new Set(redactKeys.map((k) => String(k).toLowerCase()));
         const seen = [];
         const visit = (source) => {
@@ -5527,7 +5604,7 @@
           if (utils$1.isArray(source)) {
             result = [];
             source.forEach((v, i) => {
-              const reducedValue = visit(v);
+              const reducedValue = visit(replaceAgent(v, i));
               if (!utils$1.isUndefined(reducedValue)) {
                 result[i] = reducedValue;
               }
@@ -5538,8 +5615,8 @@
               return source;
             }
             result = /* @__PURE__ */ Object.create(null);
-            for (const [key, value] of Object.entries(source)) {
-              const reducedValue = lowerKeys.has(key.toLowerCase()) ? REDACTED : visit(value);
+            for (const key of Object.keys(source)) {
+              const reducedValue = lowerKeys.has(key.toLowerCase()) ? REDACTED : visit(replaceAgent(source[key], key));
               if (!utils$1.isUndefined(reducedValue)) {
                 result[key] = reducedValue;
               }
@@ -5549,6 +5626,181 @@
           return result;
         };
         return visit(config);
+      }
+      function isAxiosErrorLike(value) {
+        if (value instanceof AxiosError) {
+          return true;
+        }
+        if (!(value instanceof Error) && Object.prototype.toString.call(value) !== "[object Error]") {
+          return false;
+        }
+        return utils$1.hasOwnProp(value, "isAxiosError") && value.isAxiosError === true;
+      }
+      function isUnsafeSnapshotKey(key) {
+        return key === "__proto__" || key === "constructor" || key === "prototype";
+      }
+      var MAX_SNAPSHOT_DEPTH = 100;
+      function isBinarySnapshotValue(value) {
+        return utils$1.isArrayBuffer(value) || utils$1.isArrayBufferView(value) || utils$1.isBlob(value) || utils$1.isFile(value);
+      }
+      function createSnapshotArray(length) {
+        const array = new Array(length);
+        Object.defineProperty(array, "toJSON", { __proto__: null, value: void 0 });
+        return array;
+      }
+      function setSnapshotElement(array, index, value) {
+        Object.defineProperty(array, index, {
+          __proto__: null,
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true
+        });
+      }
+      var setValues = typeof Set !== "undefined" ? Set.prototype.values : null;
+      var boxedPrimitiveValueOf = {
+        "[object Number]": Number.prototype.valueOf,
+        "[object String]": String.prototype.valueOf,
+        "[object Boolean]": Boolean.prototype.valueOf
+      };
+      if (utils$1.isFunction(utils$1.global.BigInt)) {
+        boxedPrimitiveValueOf["[object BigInt]"] = utils$1.global.BigInt.prototype.valueOf;
+      }
+      function unboxPrimitive(value) {
+        const valueOf = boxedPrimitiveValueOf[Object.prototype.toString.call(value)];
+        if (!valueOf) {
+          return void 0;
+        }
+        try {
+          return { value: valueOf.call(value) };
+        } catch (err) {
+          return void 0;
+        }
+      }
+      function snapshotErrorResponseValue(source, rootKey, redactKeys) {
+        const lowerKeys = new Set((redactKeys || []).map((k) => String(k).toLowerCase()));
+        const seen = /* @__PURE__ */ new Set();
+        const visit = (value, key, depth, isToJSONResult) => {
+          if (typeof value === "bigint") {
+            return value.toString();
+          }
+          if (typeof value === "function" || typeof value === "symbol") {
+            return void 0;
+          }
+          if (value === null || typeof value !== "object") {
+            return value;
+          }
+          if (depth > MAX_SNAPSHOT_DEPTH || isBinarySnapshotValue(value) || utils$1.isStream(value) || utils$1.isReadableStream(value) || isAxiosErrorLike(value) || seen.has(value)) {
+            return void 0;
+          }
+          let hook;
+          if (!isToJSONResult && hasOwnOrPrototypeToJSON(value)) {
+            try {
+              hook = value.toJSON;
+            } catch (err) {
+              return void 0;
+            }
+          }
+          if (utils$1.isFunction(hook)) {
+            let expanded;
+            try {
+              expanded = hook.call(value, key);
+            } catch (err) {
+              return void 0;
+            }
+            if (expanded !== value) {
+              seen.add(value);
+              const result2 = visit(expanded, key, depth, true);
+              seen.delete(value);
+              return result2;
+            }
+          }
+          const unboxed = unboxPrimitive(value);
+          if (unboxed) {
+            return visit(unboxed.value, key, depth, true);
+          }
+          let setIterator;
+          if (setValues && (value instanceof Set || Object.prototype.toString.call(value) === "[object Set]")) {
+            try {
+              setIterator = setValues.call(value);
+            } catch (err) {
+            }
+          }
+          seen.add(value);
+          const toElement = (element, index) => {
+            const elementKey = String(index);
+            if (lowerKeys.has(elementKey)) {
+              return REDACTED;
+            }
+            const reducedValue = visit(element, elementKey, depth + 1, false);
+            return utils$1.isUndefined(reducedValue) ? null : reducedValue;
+          };
+          let result;
+          if (setIterator) {
+            result = createSnapshotArray(0);
+            for (const element of setIterator) {
+              setSnapshotElement(result, result.length, toElement(element, result.length));
+            }
+          } else if (utils$1.isArray(value)) {
+            result = createSnapshotArray(value.length);
+            for (let i = 0; i < result.length; i++) {
+              setSnapshotElement(result, i, utils$1.hasOwnProp(value, i) ? toElement(value[i], i) : null);
+            }
+          } else {
+            result = /* @__PURE__ */ Object.create(null);
+            for (const [entryKey, nested] of Object.entries(value)) {
+              if (isUnsafeSnapshotKey(entryKey)) {
+                continue;
+              }
+              const reducedValue = lowerKeys.has(entryKey.toLowerCase()) ? REDACTED : visit(nested, entryKey, depth + 1, false);
+              if (!utils$1.isUndefined(reducedValue)) {
+                result[entryKey] = reducedValue;
+              }
+            }
+          }
+          seen.delete(value);
+          return result;
+        };
+        try {
+          return visit(source, rootKey, 0, false);
+        } catch (err) {
+          return void 0;
+        }
+      }
+      function serializeErrorResponse(response, redactKeys) {
+        if (!response || typeof response !== "object") {
+          return void 0;
+        }
+        const keys = utils$1.isArray(redactKeys) ? redactKeys : [];
+        const lowerKeys = new Set(keys.map((k) => String(k).toLowerCase()));
+        const snapshot = /* @__PURE__ */ Object.create(null);
+        if (utils$1.hasOwnProp(response, "status")) {
+          snapshot.status = response.status;
+        }
+        if (utils$1.hasOwnProp(response, "statusText")) {
+          snapshot.statusText = lowerKeys.has("statustext") ? REDACTED : response.statusText;
+        }
+        if (utils$1.hasOwnProp(response, "headers") && response.headers != null) {
+          if (lowerKeys.has("headers")) {
+            snapshot.headers = REDACTED;
+          } else {
+            const serializedHeaders = snapshotErrorResponseValue(response.headers, "headers", keys);
+            if (!utils$1.isUndefined(serializedHeaders)) {
+              snapshot.headers = serializedHeaders;
+            }
+          }
+        }
+        if (utils$1.hasOwnProp(response, "data")) {
+          if (lowerKeys.has("data")) {
+            snapshot.data = REDACTED;
+          } else {
+            const serializedData = snapshotErrorResponseValue(response.data, "data", keys);
+            if (!utils$1.isUndefined(serializedData)) {
+              snapshot.data = serializedData;
+            }
+          }
+        }
+        return snapshot;
       }
       function stringifySafely$1(value) {
         try {
@@ -5646,8 +5898,10 @@
         toJSON() {
           const config = this.config;
           const redactKeys = config && utils$1.hasOwnProp(config, "redact") ? config.redact : void 0;
-          const serializedConfig = utils$1.isArray(redactKeys) && redactKeys.length > 0 ? redactConfig(config, redactKeys) : utils$1.toJSONObject(config);
-          return {
+          const replaceAgent = createAgentReplacer(config);
+          const serializedConfig = utils$1.isArray(redactKeys) && redactKeys.length > 0 ? redactConfig(config, redactKeys, replaceAgent) : utils$1.toJSONObject(config, replaceAgent);
+          const serializeResponse = config && utils$1.hasOwnProp(config, "serializeErrorResponse") && config.serializeErrorResponse === true;
+          const json = {
             // Standard
             message: this.message,
             name: this.name,
@@ -5664,6 +5918,19 @@
             code: this.code,
             status: this.status
           };
+          if (serializeResponse) {
+            let serializedResponse;
+            try {
+              const response = this.response;
+              serializedResponse = response ? serializeErrorResponse(response, redactKeys) : void 0;
+            } catch (err) {
+              serializedResponse = void 0;
+            }
+            if (serializedResponse !== void 0) {
+              json.response = serializedResponse;
+            }
+          }
+          return json;
         }
       };
       AxiosError.ERR_BAD_OPTION_VALUE = "ERR_BAD_OPTION_VALUE";
@@ -6625,6 +6892,7 @@
           });
         }
       }
+      var { propertyIsEnumerable } = Object.prototype;
       var headersToObject = (thing) => thing instanceof AxiosHeaders ? __spreadValues({}, thing) : thing;
       var ownEnumerableKeys = (thing) => {
         if (Object.getOwnPropertySymbols && Object.getOwnPropertyDescriptor) {
@@ -6636,6 +6904,15 @@
           );
         }
         return Object.keys(thing);
+      };
+      var ownEnumerableKeysOfBoth = (a, b) => {
+        const keys = ownEnumerableKeys(a);
+        const keysOfB = ownEnumerableKeys(b);
+        if (keys.length === 0) return keysOfB;
+        for (let i = 0, len = keysOfB.length; i < len; i++) {
+          if (!propertyIsEnumerable.call(a, keysOfB[i])) keys.push(keysOfB[i]);
+        }
+        return keys;
       };
       function mergeParams(a, b) {
         const pending = [];
@@ -6771,14 +7048,23 @@
         headers: mergeHeaders
       };
       function mergeConfig(config1, config2) {
+        return mergeConfigs(config1, config2, false);
+      }
+      function mergeConfigWithUrl(config1, config2, url) {
+        const config = mergeConfigs(config1, config2, true);
+        config.url = url;
+        return config;
+      }
+      function mergeConfigs(config1, config2, skipUrl) {
         config1 = config1 || {};
         config2 = config2 || {};
         const config = /* @__PURE__ */ Object.create(null);
         Object.defineProperty(config, "hasOwnProperty", hasOwnPropertyDescriptor);
-        const keys = ownEnumerableKeys(__spreadValues(__spreadValues({}, config1), config2));
+        const keys = ownEnumerableKeysOfBoth(config1, config2);
         for (let i = 0, len = keys.length; i < len; i++) {
           const prop = keys[i];
           if (prop === "__proto__" || prop === "constructor" || prop === "prototype") continue;
+          if (skipUrl && prop === "url") continue;
           const merge2 = utils$1.hasOwnProp(mergeMap, prop) ? mergeMap[prop] : mergeDeepProperties;
           const a = utils$1.hasOwnProp(config1, prop) ? config1[prop] : void 0;
           const b = utils$1.hasOwnProp(config2, prop) ? config2[prop] : void 0;
@@ -7462,7 +7748,7 @@
           /; *base64[\t\n\f\r ]*$/i
         );
       }
-      var VERSION = "1.22.0";
+      var VERSION = "1.23.0";
       var DEFAULT_CHUNK_SIZE = 64 * 1024;
       var DEFAULT_REQUEST_OPTIONS = {
         cache: "default",
@@ -7496,6 +7782,13 @@
         } catch (e) {
           return false;
         }
+      };
+      var getMultipartBoundary = (contentType) => {
+        if (!utils$1.isString(contentType) || !/^multipart\/form-data(?:\s*;|$)/i.test(contentType.trim())) {
+          return void 0;
+        }
+        const parameters = AxiosHeaders.parseParameters(contentType);
+        return utils$1.hasOwnProp(parameters, "boundary") && parameters.boundary !== "" ? parameters.boundary : void 0;
       };
       var ignoreRejection = (result) => {
         try {
@@ -7709,11 +8002,7 @@
               }
             }
             const formContentType = utils$1.isSpecCompliantForm(data) && AxiosHeaders.from(own2("headers")).getContentType();
-            let formBoundary;
-            if (utils$1.isString(formContentType) && /^multipart\/form-data(?:\s*;|$)/i.test(formContentType.trim())) {
-              const parameters = AxiosHeaders.parseParameters(formContentType);
-              if (utils$1.hasOwnProp(parameters, "boundary")) formBoundary = parameters.boundary;
-            }
+            const formBoundary = getMultipartBoundary(formContentType);
             if (utils$1.isSpecCompliantForm(data) && method !== "get" && method !== "head" && (hasMaxBodyLength || onUploadProgress && supportsRequestStream || formBoundary !== void 0)) {
               data = createMultipartBody(
                 data,
@@ -7780,13 +8069,12 @@
               withCredentials = withCredentials ? "include" : "omit";
             }
             const isCredentialsSupported = isRequestSupported && "credentials" in Request.prototype;
-            if (utils$1.isFormData(data)) {
-              const contentType = headers.getContentType();
-              if (contentType && /^multipart\/form-data/i.test(contentType) && !/boundary=/i.test(contentType)) {
-                headers.delete("content-type");
-              }
+            if (utils$1.isFormData(data) && getMultipartBoundary(headers.getContentType()) === void 0) {
+              headers.delete("content-type");
             }
-            headers.set("User-Agent", "axios/" + VERSION, false);
+            if (!platform.hasStandardBrowserEnv && !platform.hasStandardBrowserWebWorkerEnv) {
+              headers.set("User-Agent", "axios/" + VERSION, false);
+            }
             const safeFetchOptions = fetchOptions == null ? fetchOptions : Object.assign(/* @__PURE__ */ Object.create(null), fetchOptions);
             if (safeFetchOptions) {
               delete safeFetchOptions.body;
@@ -8097,7 +8385,11 @@
         config.headers = AxiosHeaders.from(utils$1.getSafeProp(config, "headers"));
         config.data = transformData.call(config, config.transformRequest);
         if (["post", "put", "patch"].indexOf(config.method) !== -1) {
-          config.headers.setContentType("application/x-www-form-urlencoded", false);
+          const data = config.data;
+          config.headers.setContentType(
+            utils$1.isBlob(data) || utils$1.isFile(data) ? data.type || "application/octet-stream" : "application/x-www-form-urlencoded",
+            false
+          );
         }
         const adapter = adapters.getAdapter(config.adapter || defaults.adapter, config);
         assertValidRequestUrl(config, () => adapter);
@@ -8277,12 +8569,14 @@
         }
         _request(configOrUrl, config) {
           if (typeof configOrUrl === "string") {
-            config = config || {};
-            config.url = configOrUrl;
+            config = mergeConfigWithUrl(
+              this.defaults,
+              utils$1.isObject(config) || utils$1.isFunction(config) ? config : {},
+              configOrUrl
+            );
           } else {
-            config = configOrUrl || {};
+            config = mergeConfig(this.defaults, configOrUrl || {});
           }
-          config = mergeConfig(this.defaults, config);
           const { transitional, paramsSerializer, headers } = config;
           if (transitional !== void 0) {
             validator.assertOptions(
@@ -8325,7 +8619,8 @@
             config,
             {
               baseUrl: validators.spelling("baseURL"),
-              withXsrfToken: validators.spelling("withXSRFToken")
+              withXsrfToken: validators.spelling("withXSRFToken"),
+              serializeErrorResponse: validators.boolean
             },
             true
           );
@@ -14411,6 +14706,9 @@
           static get CMDTYVIEW_WORKSPACE_SNAPSHOT() {
             return cmdtyViewWorkspaceSnapshot;
           }
+          static get CMDTYVIEW_GALLERY_WORKSPACE_ADDED() {
+            return cmdtyViewGalleryWorkspaceAdded;
+          }
           static get CMDTYVIEW_PANEL_ADDED() {
             return cmdtyViewPanelAdded;
           }
@@ -15009,6 +15307,7 @@
         const cmdtyViewWorkspaceRemoved = new EventType("CMDTYVIEW-WORKSPACE-REMOVED", "Workspace Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title"]);
         const cmdtyViewWorkspaceActivated = new EventType("CMDTYVIEW-WORKSPACE-ACTIVATED", "Workspace Activated", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "panels", "symbolCount"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
         const cmdtyViewWorkspaceSnapshot = new EventType("CMDTYVIEW-WORKSPACE-SNAPSHOT", "Workspace Snapshot at Login", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title", "active", "panels", "symbolCount"]);
+        const cmdtyViewGalleryWorkspaceAdded = new EventType("CMDTYVIEW-GALLERY-WORKSPACE-ADDED", "Workspace Added from Gallery", ProductType.CMDTYVIEW, ["userId", "sessionId", "workspaceId", "title"]);
         const cmdtyViewPanelAdded = new EventType("CMDTYVIEW-PANEL-ADDED", "Panel Added", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "origin", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, null, transformers.stringOptional] });
         const cmdtyViewPanelRemoved = new EventType("CMDTYVIEW-PANEL-REMOVED", "Panel Removed", ProductType.CMDTYVIEW, ["userId", "sessionId", "panelId", "title", "workspaceId"], { [CustomerType.BARCHART.code]: [null, null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, null, transformers.stringOptional] });
         const cmdtyViewOrderTicketOpened = new EventType("CMDTYVIEW-ORDER-TICKET-OPENED", "Order Ticket Opened", ProductType.CMDTYVIEW, ["userId", "sessionId", "source", "accountType"], { [CustomerType.BARCHART.code]: [null, null, null, validators.stringOptional] }, { [CustomerType.BARCHART.code]: [null, null, null, transformers.stringOptional] });
@@ -15629,7 +15928,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.4.0"
+          version: "6.5.0"
         };
       })();
     }
@@ -15809,5 +16108,5 @@
 /*! Bundled license information:
 
 axios/dist/browser/axios.cjs:
-  (*! Axios v1.22.0 Copyright (c) 2026 Matt Zabriskie and contributors *)
+  (*! Axios v1.23.0 Copyright (c) 2026 Matt Zabriskie and contributors *)
 */
