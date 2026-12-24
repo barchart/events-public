@@ -17,6 +17,5 @@ function replaceInFile(file, pattern, replacement) {
 
 const version = getVersionFromPackage();
 
-replaceInFile('lib/index.js', /(^const version = ')[^'\n]+(';)$/m, '$1' + version + '$2');
 replaceInFile('docs/_coverpage.md', /(>)([0-9]+\.[0-9]+\.[0-9]+.*)(<)/g, '$1' + version + '$3');
 replaceInFile('openapi.yaml', /(version:\s*)([0-9]+\.[0-9]+\.[0-9]+.*)/g, '$1' + version);
