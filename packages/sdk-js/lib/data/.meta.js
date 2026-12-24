@@ -48,6 +48,7 @@
  * @typedef ReportOutputConfig
  * @type {Object}
  * @memberOf Schema
+ * @property {String=} format - The format of the report file. Defaults to 'csv'.
  * @property {String=} delimiter - The delimiter to use in the report file. Defaults to '|'.
  * @property {String=} bucketName - The name of the S3 bucket to export the report to.
  * @property {String=} bucketKey - The key (i.e. path) in the S3 bucket to export the report to.
