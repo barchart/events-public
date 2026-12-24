@@ -15635,10 +15635,10 @@
           SchemaBuilder.withName("get").withField("source", DataType.STRING).schema
         );
         const start = new EventJobSchema(
-          SchemaBuilder.withName("start").withField("filter.customer", DataType.forEnum(CustomerType, "CustomerType")).withField("filter.product", DataType.forEnum(ProductType, "ProductType")).withArray("filter.types", DataType.forEnum(EventType, "EventType"), true).withField("filter.start", DataType.TIMESTAMP, true).withField("filter.end", DataType.TIMESTAMP, true).withField("output.delimiter", DataType.STRING, true).withField("output.bucketName", DataType.STRING, true).withField("output.bucketKey", DataType.STRING, true).schema
+          SchemaBuilder.withName("start").withField("filter.customer", DataType.forEnum(CustomerType, "CustomerType")).withField("filter.product", DataType.forEnum(ProductType, "ProductType")).withArray("filter.types", DataType.forEnum(EventType, "EventType"), true).withField("filter.start", DataType.TIMESTAMP, true).withField("filter.end", DataType.TIMESTAMP, true).withField("output.format", DataType.STRING, true).withField("output.delimiter", DataType.STRING, true).withField("output.bucketName", DataType.STRING, true).withField("output.bucketKey", DataType.STRING, true).schema
         );
         const process2 = new EventJobSchema(
-          SchemaBuilder.withName("process").withField("job", DataType.STRING).withField("source", DataType.STRING).withField("status", DataType.forEnum(EventJobStatus, "EventJobStatus")).withField("filter.customer", DataType.forEnum(CustomerType, "CustomerType")).withField("filter.product", DataType.forEnum(ProductType, "ProductType")).withArray("filter.types", DataType.forEnum(EventType, "EventType"), true).withField("filter.start", DataType.TIMESTAMP, true).withField("filter.end", DataType.TIMESTAMP, true).withField("timing.day", DataType.DAY).withField("timing.start", DataType.TIMESTAMP).withField("timing.end", DataType.TIMESTAMP, true).withField("output.delimiter", DataType.STRING, true).withField("output.bucketName", DataType.STRING, true).withField("output.bucketKey", DataType.STRING, true).schema
+          SchemaBuilder.withName("process").withField("job", DataType.STRING).withField("source", DataType.STRING).withField("status", DataType.forEnum(EventJobStatus, "EventJobStatus")).withField("filter.customer", DataType.forEnum(CustomerType, "CustomerType")).withField("filter.product", DataType.forEnum(ProductType, "ProductType")).withArray("filter.types", DataType.forEnum(EventType, "EventType"), true).withField("filter.start", DataType.TIMESTAMP, true).withField("filter.end", DataType.TIMESTAMP, true).withField("timing.day", DataType.DAY).withField("timing.start", DataType.TIMESTAMP).withField("timing.end", DataType.TIMESTAMP, true).withField("output.format", DataType.STRING, true).withField("output.delimiter", DataType.STRING, true).withField("output.bucketName", DataType.STRING, true).withField("output.bucketKey", DataType.STRING, true).schema
         );
         return EventJobSchema;
       })();
@@ -15928,7 +15928,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.5.0"
+          version: "6.6.0"
         };
       })();
     }

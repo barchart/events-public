@@ -16277,7 +16277,7 @@
       module.exports = (() => {
         "use strict";
         return {
-          version: "6.5.0"
+          version: "6.6.0"
         };
       })();
     }
